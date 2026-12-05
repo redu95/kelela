@@ -6,6 +6,7 @@ import Icon from "@/components/shared/Icon";
 import { useMemo, useRef, useState } from "react";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import { api } from "@/lib/api";
+import { getDeviceKey } from "@/lib/device";
 import { t } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
@@ -48,7 +49,7 @@ export default function CycleTracker({
 
   async function saveNote() {
     if (!note.trim()) return;
-    try { await api.saveNote(note); } catch { /* look identical on failure */ }
+    try { await api.saveNote(note, getDeviceKey()); } catch { /* look identical on failure */ }
     setNote("");
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);

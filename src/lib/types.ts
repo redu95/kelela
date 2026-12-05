@@ -27,11 +27,14 @@ export interface Region {
 }
 
 export interface Profile {
-  id: string; // random, no real identity
+  id: string; // random, no real identity – NO name, phone or email needed
   displayName?: string; // optional
   codeWord: string; // e.g. "red tomatoes"
-  pinHash: string;
-  duressPinHash: string;
+  pinHash: string; // scrypt
+  duressPinHash: string; // scrypt
+  deviceKeyHash: string; // sha256 of the random key kept on her device
+  recoveryLookup?: string; // sha256 of her recovery code (optional, written on paper)
+  createdAt: string;
   homeRegionId: string; // used for code-word / duress alerts (no GPS prompt)
   anonymousByDefault: boolean;
   defaultRecipients: Recipient[];
@@ -243,4 +246,5 @@ export interface AuditEntry {
   ref?: string; // case reference code – never personal data
 }
 
-export type UnlockResult = { result: "ok"; profileId: string } | { result: "decoy" } | { result: "invalid" };
+export type UnlockResult =
+  | { result: "ok"; profileId: string } | { result: "decoy" } | { result: "invalid" } | { result: "unknown_device" };

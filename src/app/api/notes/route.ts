@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, DEMO_PROFILE_ID } from "@/lib/store";
+import { profileByDevice } from "@/lib/store";
 import { raiseSilentAlert } from "@/lib/alerts";
 import { containsCodeWord } from "@/lib/codeword";
 
@@ -7,10 +7,9 @@ import { containsCodeWord } from "@/lib/codeword";
 // If the note contains her code word, a silent alert is raised.
 // The response is identical either way, so nothing on screen changes.
 export async function POST(req: Request) {
-  const { text } = (await req.json()) as { text?: string };
-  const profile = db.profiles.get(DEMO_PROFILE_ID)!;
-
-  if (text && containsCodeWord(text, profile.codeWord)) {
+  const { text, deviceKey } = (await req.json()) as { text?: string; deviceKey?: string };
+  const profile = profileByDevice(deviceKey);
+  if (profile && text && containsCodeWord(text, profile.codeWord)) {
     raiseSilentAlert(profile, "code_word");
   }
   return NextResponse.json({ saved: true });

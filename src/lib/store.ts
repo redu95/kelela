@@ -11,9 +11,18 @@ import { hashPassword } from "./password";
 export const DEMO_PROFILE_ID = "demo-profile";
 const LOCATION_TTL_HOURS = 24;
 
-// Demo only. In production use argon2/bcrypt with a per-user salt.
-export function hashPin(pin: string): string {
-  return createHash("sha256").update(`kelela:${pin}`).digest("hex");
+/** For high-entropy random secrets (device keys, recovery codes) – sha256 is enough. */
+export function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+/** Dev-only device key for the built-in demo profile (PIN 1234, duress 0000). */
+export const DEMO_DEVICE_KEY = "demo-device";
+
+export function profileByDevice(deviceKey?: string | null): Profile | undefined {
+  if (!deviceKey) return undefined;
+  const h = sha256(deviceKey);
+  return [...db.profiles.values()].find((p) => p.deviceKeyHash === h);
 }
 
 export interface Session {
@@ -39,14 +48,17 @@ function seed(): Db {
     id: DEMO_PROFILE_ID,
     displayName: "Test User 01 (SYNTHETIC)",
     codeWord: process.env.DEMO_CODE_WORD ?? "red tomatoes",
-    pinHash: hashPin(process.env.DEMO_PIN ?? "1234"),
-    duressPinHash: hashPin(process.env.DEMO_DURESS_PIN ?? "0000"),
+    pinHash: hashPassword(process.env.DEMO_PIN ?? "1234"),
+    duressPinHash: hashPassword(process.env.DEMO_DURESS_PIN ?? "0000"),
+    deviceKeyHash: sha256(DEMO_DEVICE_KEY),
+    createdAt: new Date().toISOString(),
     homeRegionId: "bole",
     anonymousByDefault: true,
     defaultRecipients: ["police", "one_stop_centre"],
   };
   return {
-    profiles: new Map([[demo.id, demo]]),
+    // The demo profile exists only in development.
+    profiles: new Map<string, Profile>(process.env.NODE_ENV === "production" ? [] : [[demo.id, demo]]),
     reports: [],
     alerts: [],
     posts: postsSeed as Post[],
@@ -68,8 +80,8 @@ function seed(): Db {
   };
 }
 
-const g = globalThis as unknown as { __kelelaDbV3?: Db };
-export const db: Db = g.__kelelaDbV3 ?? (g.__kelelaDbV3 = seed());
+const g = globalThis as unknown as { __kelelaDbV4?: Db };
+export const db: Db = g.__kelelaDbV4 ?? (g.__kelelaDbV4 = seed());
 
 export function newId(): string {
   return randomUUID();

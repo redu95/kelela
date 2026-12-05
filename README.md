@@ -17,6 +17,7 @@ npm run dev
 | URL | Who |
 |---|---|
 | http://localhost:3000 | Survivor app (looks like the Chereka cycle calendar) |
+| http://localhost:3000/kelela | Public awareness site (news & events, rights, helplines, partners). In production: its own domain, never names the disguised app |
 | http://localhost:3000/login | Partner portal sign-in (police, organisations, admin) |
 | http://localhost:3000/responder | Responder dashboard (police, One-Stop Centre, legal aid, shelter) |
 | http://localhost:3000/admin | Admin: overview, experts, events & posts, partner accounts |
@@ -28,7 +29,14 @@ Defined in `src/data/demo-accounts.ts` and clickable on the login page in dev mo
 Roles: admin · police · one_stop_centre · legal_aid · shelter. 5 wrong passwords → 5-minute lock.
 Accounts and sessions live in memory: restarting `npm run dev` resets everything.
 
-### Demo credentials (synthetic)
+### First-time setup (no registration)
+First tap on the moon (3×) on a new browser opens **setup**: PIN, emergency (duress) PIN, secret code phrase, area,
+who may receive alerts, optional recovery code. No name, phone or email. The browser keeps ONE random key under a
+calendar-looking name (`chereka.calendar.device`); everything else stays on the server. Restore on a new phone with
+recovery code + PIN (the old phone is signed out). In dev, the setup screen has a "use the demo profile" link.
+Restarting `npm run dev` wipes profiles – the app then simply shows setup again.
+
+### Demo credentials (synthetic, demo profile)
 | | |
 |---|---|
 | Secret entry | Tap the 🌙 moon **3 times quickly** |

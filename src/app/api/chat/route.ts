@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, DEMO_PROFILE_ID } from "@/lib/store";
+import { db } from "@/lib/store";
 import { raiseSilentAlert } from "@/lib/alerts";
 import { containsCodeWord } from "@/lib/codeword";
 import { HELPLINES, isDanger } from "@/lib/danger";
@@ -34,7 +34,8 @@ export async function POST(req: Request) {
   const l: Lang = ["en", "am", "om"].includes(lang) ? lang : "en";
   const text = String(message).slice(0, 500);
 
-  const profile = db.profiles.get(profileId ?? DEMO_PROFILE_ID);
+  // Public site sends no profile → no code-word check there.
+  const profile = profileId ? db.profiles.get(profileId) : undefined;
   if (profile && containsCodeWord(text, profile.codeWord)) {
     raiseSilentAlert(profile, "code_word");
     return NextResponse.json<ChatReply>({ reply: NEUTRAL[l], kind: "answer", offerHuman: false });

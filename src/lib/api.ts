@@ -23,9 +23,17 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  unlock: (pin: string) => req<UnlockResult>("/api/auth/unlock", { method: "POST", body: JSON.stringify({ pin }) }),
+  unlock: (deviceKey: string, pin: string) =>
+    req<UnlockResult>("/api/auth/unlock", { method: "POST", body: JSON.stringify({ deviceKey, pin }) }),
 
-  saveNote: (text: string) => req<{ saved: true }>("/api/notes", { method: "POST", body: JSON.stringify({ text }) }),
+  saveNote: (text: string, deviceKey: string | null) =>
+    req<{ saved: true }>("/api/notes", { method: "POST", body: JSON.stringify({ text, deviceKey }) }),
+
+  // First-time setup (no registration) & restore on a new phone
+  setupProfile: (body: { pin: string; duressPin: string; codeWord: string; homeRegionId: string; defaultRecipients: Recipient[]; wantsRecovery: boolean }) =>
+    req<{ deviceKey: string; recoveryCode?: string; profileId: string }>("/api/profile/setup", { method: "POST", body: JSON.stringify(body) }),
+  restoreProfile: (recoveryCode: string, pin: string) =>
+    req<{ deviceKey: string; profileId: string }>("/api/profile/restore", { method: "POST", body: JSON.stringify({ recoveryCode, pin }) }),
 
   createReport: (body: {
     profileId?: string; regionId: string; abuseType: AbuseType; details?: string;

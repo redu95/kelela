@@ -2,21 +2,25 @@
 import Icon from "@/components/shared/Icon";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { clearDeviceKey } from "@/lib/device";
 import { t } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
 const MAX_TRIES = 3;
 
 export default function PinPad({
-  lang, onCancel, onUnlocked, onDecoy,
-}: { lang: Lang; onCancel: () => void; onUnlocked: (profileId: string) => void; onDecoy: () => void }) {
+  lang, deviceKey, onCancel, onUnlocked, onDecoy, onUnknownDevice,
+}: {
+  lang: Lang; deviceKey: string; onCancel: () => void; onUnlocked: (profileId: string) => void; onDecoy: () => void; onUnknownDevice: () => void;
+}) {
   const [pin, setPin] = useState("");
   const [wrong, setWrong] = useState(false);
   const [tries, setTries] = useState(0);
 
   async function submit(p: string) {
-    const res = await api.unlock(p).catch(() => ({ result: "invalid" as const }));
+    const res = await api.unlock(deviceKey, p).catch(() => ({ result: "invalid" as const }));
     if (res.result === "ok") return onUnlocked(res.profileId);
+    if (res.result === "unknown_device") { clearDeviceKey(); return onUnknownDevice(); }
     if (res.result === "decoy") return onDecoy();
     setPin("");
     setWrong(true);

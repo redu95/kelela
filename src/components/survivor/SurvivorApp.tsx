@@ -5,7 +5,9 @@ import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import QuickExit from "@/components/shared/QuickExit";
 import ReportFlow from "./ReportFlow";
 import SosPanel from "./SosPanel";
-import ChatPanel from "./ChatPanel";
+import AssistantChat from "@/components/assistant/AssistantChat";
+import { appOpener, type Opener } from "@/components/assistant/openers";
+import { lx } from "@/components/assistant/flows";
 import ProfessionalsPanel from "./ProfessionalsPanel";
 import FeedPanel from "./FeedPanel";
 import MyCasePanel from "./MyCasePanel";
@@ -32,6 +34,17 @@ export default function SurvivorApp({
     const id = setInterval(load, 5000);
     return () => { alive = false; clearInterval(id); };
   }, [profileId]);
+  // The assistant may start a conversation itself (only inside the unlocked app, never a notification).
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [proactive, setProactive] = useState(true);
+  const [chatOpener, setChatOpener] = useState<Opener | null>(null);
+  const opener = proactive ? appOpener(cases, seen) : null;
+  function openChat() {
+    setChatOpener(opener);
+    if (opener) setSeen((s) => new Set(s).add(opener.id));
+    setTab("chat");
+  }
+
   const pending = cases.reduce((n, c) => n + c.referrals.filter((r) => r.status === "awaiting_consent").length, 0);
 
   // Auto-lock back to the calendar after inactivity.
@@ -70,19 +83,31 @@ export default function SurvivorApp({
               </span>
               {pending > 0 && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-strong text-sm font-bold text-white">{pending}</span>}
             </button>
+            {opener && (
+              <button onClick={openChat} className="flex gap-3 rounded-3xl bg-white p-4 text-left shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><Icon name="bot" /></span>
+                <span className="text-sm">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-muted">Kelela Assistant</span>
+                  <span className="line-clamp-2">{lx(lang, opener.say[0])}</span>
+                </span>
+              </button>
+            )}
             <button onClick={() => setTab("sos")} className="rounded-3xl bg-accent-strong p-6 text-left text-white shadow">
               <p className="flex items-center gap-2 text-xl font-bold"><Icon name="sos" size={26} /> {t(lang, "sos.title")}</p>
             </button>
             <div className="grid grid-cols-2 gap-3">
               <button onClick={() => setTab("report")} className="flex items-center gap-2 rounded-2xl bg-white p-4 text-left shadow-sm"><Icon name="report" /> {t(lang, "report.title")}</button>
-              <button onClick={() => setTab("chat")} className="flex items-center gap-2 rounded-2xl bg-white p-4 text-left shadow-sm"><Icon name="chat" /> {t(lang, "chat.title")}</button>
+              <button onClick={openChat} className="flex items-center gap-2 rounded-2xl bg-white p-4 text-left shadow-sm"><Icon name="chat" /> {t(lang, "chat.title")}</button>
             </div>
             <p className="flex gap-2 rounded-2xl bg-secondary p-4 text-sm"><Icon name="key" className="shrink-0" /> {t(lang, "home.codeWordTip")}</p>
           </section>
         )}
         {tab === "report" && <ReportFlow lang={lang} profileId={profileId} />}
         {tab === "sos" && <SosPanel lang={lang} profileId={profileId} />}
-        {tab === "chat" && <ChatPanel lang={lang} profileId={profileId} />}
+        {tab === "chat" && (
+          <AssistantChat lang={lang} mode="app" profileId={profileId} opener={chatOpener}
+            onOpen={(x) => setTab(x)} proactive={proactive} setProactive={setProactive} />
+        )}
         {tab === "help" && <ProfessionalsPanel lang={lang} />}
         {tab === "feed" && <FeedPanel lang={lang} />}
         {tab === "case" && <MyCasePanel lang={lang} profileId={profileId} cases={cases} setCases={setCases} />}
@@ -94,10 +119,13 @@ export default function SurvivorApp({
         {TABS.map((x) => (
           <button
             key={x}
-            onClick={() => setTab(x)}
+            onClick={() => (x === "chat" ? openChat() : setTab(x))}
             className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${tab === x ? "text-primary font-bold" : "text-muted"}`}
           >
-            <Icon name={x as IconName} size={22} />
+            <span className="relative">
+              <Icon name={x as IconName} size={22} />
+              {x === "chat" && opener && tab !== "chat" && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-accent-strong ring-2 ring-white" />}
+            </span>
             {t(lang, `nav.${x}`)}
           </button>
         ))}

@@ -1,23 +1,23 @@
 import { NextResponse } from "next/server";
-import { db, DEMO_PROFILE_ID, hashPin } from "@/lib/store";
+import { profileByDevice } from "@/lib/store";
+import { verifyPassword } from "@/lib/password";
 import { raiseSilentAlert } from "@/lib/alerts";
 import type { UnlockResult } from "@/lib/types";
 
-// Demo: one device-bound profile. Real version: per-device profile token.
+// Unlock = the random key stored on her device + her PIN. No username, no email, no phone.
 export async function POST(req: Request) {
-  const { pin } = (await req.json()) as { pin?: string };
-  const profile = db.profiles.get(DEMO_PROFILE_ID)!;
-  const h = hashPin(String(pin ?? ""));
+  const { pin, deviceKey } = (await req.json()) as { pin?: string; deviceKey?: string };
+  const profile = profileByDevice(deviceKey);
+  if (!profile) return NextResponse.json<UnlockResult>({ result: "unknown_device" });
 
-  if (h === profile.pinHash) {
+  const p = String(pin ?? "");
+  if (verifyPassword(p, profile.pinHash)) {
     return NextResponse.json<UnlockResult>({ result: "ok", profileId: profile.id });
   }
-
-  if (h === profile.duressPinHash) {
+  if (verifyPassword(p, profile.duressPinHash)) {
     // Someone forced her to open the app → silent alert, harmless decoy screen.
     raiseSilentAlert(profile, "duress_pin");
     return NextResponse.json<UnlockResult>({ result: "decoy" });
   }
-
   return NextResponse.json<UnlockResult>({ result: "invalid" });
 }
