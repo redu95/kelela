@@ -3,40 +3,52 @@
 // rights, helplines and verified partners. It NEVER names or links the disguised app.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Icon, { type IconName } from "@/components/shared/Icon";
+import Icon from "@/components/shared/Icon";
 import BrandMark from "@/components/shared/BrandMark";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import QuickExit from "@/components/shared/QuickExit";
 import PublicAssistant from "@/components/assistant/PublicAssistant";
-import { COPY, RIGHTS, tx } from "@/components/public/content";
+import { COPY, tx } from "@/components/public/content";
+import { FOOTER_DANGER, HERO_CTA, lt } from "@/components/public/landing";
+import { AppSection, FaqSection, HelpSection, HowSection, NewsSection, PartnersSection, PrivacySection, RightsSection, WhySection } from "@/components/public/Sections";
+import { LANGS } from "@/lib/i18n";
 import { api } from "@/lib/api";
-import { allServices } from "@/lib/geo";
-import { ROLE_ICON, ROLE_LABEL } from "@/lib/roles";
-import type { Lang, Post, ServiceType } from "@/lib/types";
+import type { Lang, Post } from "@/lib/types";
 
-const LISTED: ServiceType[] = ["one_stop_centre", "police", "legal_aid"];
 
 export default function PublicSite() {
   const [lang, setLang] = useState<Lang>("en");
   const [posts, setPosts] = useState<Post[]>([]);
+  const [menu, setMenu] = useState(false);
+  const NAV = [
+    { href: "#news", label: COPY.nav.news }, { href: "#rights", label: COPY.nav.rights },
+    { href: "#help", label: COPY.nav.help }, { href: "#app", label: COPY.nav.app },
+  ];
   useEffect(() => { api.posts().then(setPosts).catch(() => setPosts([])); }, []);
-  const today = new Date().toISOString().slice(0, 10);
-  const events = posts.filter((p) => p.kind === "event" && (p.date ?? "") >= today).sort((a, b) => (a.date ?? "").localeCompare(b.date ?? ""));
-  const tips = posts.filter((p) => p.kind === "post");
 
   return (
     <div className="min-h-screen bg-bg text-ink">
       <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
           <a href="#top" className="flex items-center gap-2 text-lg font-bold text-primary"><BrandMark size={40} /> ከለላ Kelela</a>
-          <nav className="hidden gap-7 text-sm font-semibold md:flex">
-            <a href="#news" className="hover:text-primary">{tx(lang, COPY.nav.news)}</a>
-            <a href="#rights" className="hover:text-primary">{tx(lang, COPY.nav.rights)}</a>
-            <a href="#help" className="hover:text-primary">{tx(lang, COPY.nav.help)}</a>
-            <a href="#app" className="hover:text-primary">{tx(lang, COPY.nav.app)}</a>
+          <nav aria-label="Main" className="hidden gap-7 text-sm font-semibold md:flex">
+            {NAV.map((n) => <a key={n.href} href={n.href} className="hover:text-primary">{tx(lang, n.label)}</a>)}
           </nav>
-          <LanguageSwitcher lang={lang} setLang={setLang} />
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher lang={lang} setLang={setLang} />
+            <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="mobile-nav" aria-label="Menu"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-primary hover:bg-secondary md:hidden">
+              <Icon name={menu ? "close" : "menu"} size={24} />
+            </button>
+          </div>
         </div>
+        {menu && (
+          <nav id="mobile-nav" aria-label="Main" className="border-t border-line bg-cream px-6 py-3 md:hidden">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="flex min-h-12 items-center border-b border-line/60 text-base font-semibold last:border-0">{tx(lang, n.label)}</a>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* HERO – plum stage with a light centre beam, giant wordmark, woman under the umbrella */}
@@ -45,15 +57,15 @@ export default function PublicSite() {
         <div aria-hidden className="absolute left-1/2 top-0 -z-10 h-full w-[34%] -translate-x-1/2 bg-gradient-to-b from-white/60 via-accent/25 to-transparent blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-6 pt-8 lg:pt-12">
-          {/* Wordmark */}
-          <div className="relative flex items-start justify-center">
-            <span aria-hidden className="mr-3 mt-[3%] hidden rotate-180 select-none font-[family-name:var(--font-display)] text-[clamp(2rem,5.5vw,4.6rem)] font-bold leading-none tracking-[0.2em] text-transparent [-webkit-text-stroke:2px_#fd8bce] [writing-mode:vertical-rl] sm:block">
-              HELP
-            </span>
-            <h1 className="select-none font-[family-name:var(--font-display)] text-[clamp(4.5rem,19vw,17rem)] font-black leading-[0.85] tracking-tight text-bg drop-shadow-[0_6px_30px_rgba(58,2,38,0.35)]">
-              KELELA
-            </h1>
-          </div>
+          {/* Wordmark as SVG: "HELP" is stretched to exactly the cap height of the K and sits right in front of it */}
+          <h1 className="mx-auto w-full max-w-[1100px] select-none">
+            <span className="sr-only">Kelela – help</span>
+            <svg viewBox="0 0 1000 250" aria-hidden className="w-full overflow-visible drop-shadow-[0_6px_30px_rgba(58,2,38,0.35)]" style={{ fontFamily: "var(--font-display)" }}>
+              <text x="125" y="232" fontSize="280" fontWeight="900" textLength="860" lengthAdjust="spacingAndGlyphs" fill="#fdf7fd">KELELA</text>
+              <text x="0" y="0" transform="translate(108 232) rotate(-90)" fontSize="64" fontWeight="700" textLength="198" lengthAdjust="spacingAndGlyphs"
+                fill="none" stroke="#fd8bce" strokeWidth="2">HELP</text>
+            </svg>
+          </h1>
         </div>
 
         {/* Stage: umbrella + woman (cut-out). Mobile = its own block; desktop = fills the hero */}
@@ -71,9 +83,12 @@ export default function PublicSite() {
             <p className="text-3xl font-bold leading-tight md:text-4xl">{tx(lang, COPY.heroTitle1)}</p>
             <p className="text-3xl font-bold leading-tight text-accent md:text-4xl">{tx(lang, COPY.heroTitle2)}</p>
             <p className="mt-4 max-w-md text-sm text-white/85">{tx(lang, COPY.heroBody)}</p>
-            <a href="#help" className="mt-6 inline-block rounded-full bg-accent px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-primary shadow-lg transition hover:scale-105">
-              {tx(lang, COPY.getHelp)}
-            </a>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <a href="#app" className="inline-flex min-h-12 items-center rounded-full bg-accent px-7 text-sm font-bold uppercase tracking-wider text-primary shadow-lg transition hover:scale-105 motion-reduce:transition-none">
+                {lt(lang, HERO_CTA.getApp)}
+              </a>
+              <a href="#how" className="min-h-12 content-center text-sm font-semibold text-white underline underline-offset-4">{lt(lang, HERO_CTA.howItWorks)}</a>
+            </div>
           </div>
           <div className="hidden lg:block" />
           <div className="flex flex-col gap-4 lg:items-end">
@@ -91,90 +106,26 @@ export default function PublicSite() {
         <p className="mx-auto flex max-w-6xl items-start gap-3 px-6 py-4 text-sm"><Icon name="anonymous" className="mt-0.5 shrink-0 text-primary" /> {tx(lang, COPY.safety)}</p>
       </div>
 
-      <section id="news" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold md:text-4xl">{tx(lang, COPY.newsTitle)}</h2>
-        {posts.length === 0 && <p className="mt-6 text-muted">{tx(lang, COPY.empty)}</p>}
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[...events, ...tips].map((p) => (
-            <article key={p.id} className="flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-              {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.imageUrl} alt={p.imageAlt ?? ""} className="aspect-[16/9] w-full object-cover" />
-              ) : (
-                <div aria-hidden className="flex aspect-[16/9] w-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,#ffe0f4,#fd8bce_45%,#6d0843)]">
-                  <BrandMark size={72} tone="white" className="opacity-80" />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-6">
-              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent-strong">
-                <Icon name={p.kind === "event" ? "calendar" : "tip"} size={16} /> {tx(lang, p.kind === "event" ? COPY.event : COPY.tip)}
-              </span>
-              <h3 className="mt-3 text-xl font-bold">{p.title}</h3>
-              <p className="mt-2 flex-1 text-sm text-muted">{p.body}</p>
-              {p.kind === "event" && (
-                <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-4 text-sm font-semibold">
-                  <span className="flex items-center gap-1"><Icon name="calendar" size={16} /> {p.date}</span>
-                  {p.place && <span className="flex items-center gap-1"><Icon name="location" size={16} /> {p.place}</span>}
-                </div>
-              )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="rights" className="bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="text-3xl font-bold md:text-4xl">{tx(lang, COPY.rightsTitle)}</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {RIGHTS.map((r) => (
-              <div key={r.title.en} className="rounded-3xl bg-bg p-6">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-primary"><Icon name={r.icon as IconName} size={24} /></span>
-                <h3 className="mt-4 text-lg font-bold">{tx(lang, r.title)}</h3>
-                <p className="mt-2 text-sm text-muted">{tx(lang, r.body)}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="help" className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold md:text-4xl">{tx(lang, COPY.helpTitle)}</h2>
-        <p className="mt-3 max-w-2xl text-muted">{tx(lang, COPY.helpBody)}</p>
-        <div className="mt-8 grid gap-6 lg:grid-cols-3">
-          {LISTED.map((type) => (
-            <div key={type} className="rounded-3xl border border-line bg-white p-6">
-              <p className="flex items-center gap-2 text-lg font-bold"><Icon name={ROLE_ICON[type]} className="text-primary" /> {ROLE_LABEL[type]}</p>
-              <ul className="mt-4 flex flex-col divide-y divide-line">
-                {allServices.filter((s) => s.type === type).map((s) => (
-                  <li key={s.id} className="py-3 text-sm">
-                    <p className="font-semibold">{s.name}</p>
-                    <p className="text-muted">{s.hours} · <a href={`tel:${s.phone}`} className="font-semibold text-primary">{s.phone}</a></p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="app" className="bg-ink text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2">
-          <div>
-            <h2 className="text-3xl font-bold md:text-4xl">{tx(lang, COPY.appTitle)}</h2>
-            <p className="mt-4 text-white/80">{tx(lang, COPY.appBody)}</p>
-          </div>
-          <ul className="flex flex-col gap-3 self-center">
-            {(COPY.appHow[lang as "en" | "am"] ?? COPY.appHow.en).map((s, i) => (
-              <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/10 p-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent font-bold text-ink">{i + 1}</span> {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <WhySection lang={lang} />
+      <HowSection lang={lang} />
+      <NewsSection lang={lang} posts={posts} />
+      <RightsSection lang={lang} />
+      <HelpSection lang={lang} />
+      <AppSection lang={lang} />
+      <PrivacySection lang={lang} />
+      <FaqSection lang={lang} />
+      <PartnersSection lang={lang} />
 
       <footer className="bg-cream">
+        <div className="bg-primary text-white">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-lg font-bold">{lt(lang, FOOTER_DANGER)}</p>
+            <div className="flex gap-3">
+              <a href="tel:991" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-bold text-primary"><Icon name="call" size={18} /> 991</a>
+              <a href="tel:7711" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-bold text-primary"><Icon name="call" size={18} /> 7711</a>
+            </div>
+          </div>
+        </div>
         <div className="mx-auto max-w-6xl px-6 pt-16">
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
@@ -198,15 +149,18 @@ export default function PublicSite() {
           </div>
         </div>
         {/* Giant two-tone wordmark */}
-        <div className="mx-auto max-w-6xl overflow-hidden px-6 pt-14">
+        <div className="mx-auto max-w-6xl overflow-hidden px-6 pt-14 text-center">
           <p aria-hidden className="select-none whitespace-nowrap font-[family-name:var(--font-display)] text-[clamp(4rem,17vw,14rem)] font-black leading-[0.8] tracking-tight">
             <span className="text-ink">Kele</span><span className="text-primary">la</span>
-            <span className="ml-4 align-top text-[0.35em] text-lavender">ከለላ</span>
           </p>
+          <p aria-hidden className="mt-3 select-none text-[clamp(2rem,7vw,5rem)] font-bold leading-none text-lavender">ከለላ</p>
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-line px-6 py-6 text-xs text-muted sm:flex-row sm:justify-between">
           <p>© 2026 Kelela · BRUH-ENAT Hackathon · <b className="text-amber-700">SYNTHETIC DEMO DATA</b></p>
-          <p>support@kelela.test</p>
+          <p className="flex gap-3">
+            {LANGS.map((l) => <button key={l.id} onClick={() => setLang(l.id)} className={`underline-offset-2 hover:underline ${lang === l.id ? "font-bold text-primary" : ""}`}>{l.label}</button>)}
+            <span>· support@kelela.test</span>
+          </p>
         </div>
       </footer>
 

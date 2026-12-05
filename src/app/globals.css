@@ -20,7 +20,9 @@
 }
 
 @layer base {
-  html { font-size: 100%; } /* 16px */
+  html { font-size: 100%; scroll-padding-top: 5rem; } /* 16px; anchors clear the sticky header */
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   html, body { height: 100%; }
   body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-weight: 400; }
   h1, h2, h3, h4, h5 { font-family: var(--font-sans); font-weight: 700; }
@@ -39,4 +41,12 @@
   .phone-screen .min-h-screen { min-height: 100%; }      /* "full screen" = full phone */
   .phone-scroll { scrollbar-width: none; }
   .phone-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* Gentle floating cards (public "Why Kelela"); disabled for reduced motion */
+@keyframes kelela-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .float-a { animation: kelela-float 6s ease-in-out infinite; }
+  .float-b { animation: kelela-float 7s ease-in-out 1.2s infinite; }
+  .float-c { animation: kelela-float 6.5s ease-in-out 2.4s infinite; }
 }

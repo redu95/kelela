@@ -9,6 +9,7 @@ import PinPad from "@/components/disguise/PinPad";
 import SurvivorApp from "@/components/survivor/SurvivorApp";
 import Setup from "@/components/survivor/Setup";
 import PhoneFrame from "@/components/shared/PhoneFrame";
+import InstallMeta from "@/components/disguise/InstallMeta";
 import { getDeviceKey } from "@/lib/device";
 import type { Lang } from "@/lib/types";
 
@@ -17,6 +18,7 @@ type Screen = "tracker" | "pin" | "setup" | "app" | "decoy";
 export default function Home() {
   return (
     <PhoneFrame>
+      <InstallMeta />
       <Survivor />
     </PhoneFrame>
   );

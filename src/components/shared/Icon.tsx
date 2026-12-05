@@ -11,7 +11,7 @@ import {
   Hospital01Icon, JusticeScale01Icon, Home09Icon, CheckmarkCircle02Icon, Cancel02Icon, Mail01Icon,
   LockPasswordIcon, Search01Icon, UserAdd01Icon, UserBlock01Icon, Megaphone01Icon, Clock01Icon,
   Notification03Icon, CalendarAdd01Icon, Building06Icon, ShieldUserIcon, Stethoscope02Icon,
-  UserCheck01Icon, SignalFull02Icon, BatteryFullIcon, ArrowUp02Icon, InformationCircleIcon,
+  UserCheck01Icon, SignalFull02Icon, BatteryFullIcon, ArrowUp02Icon, InformationCircleIcon, GlobeIcon, Menu01Icon, ArrowDown01Icon,
 } from "@hugeicons/core-free-icons";
 import type { ComponentProps } from "react";
 
@@ -67,6 +67,9 @@ export const Icons = {
   battery: BatteryFullIcon,
   send: ArrowUp02Icon,
   info: InformationCircleIcon,
+  globe: GlobeIcon,
+  menu: Menu01Icon,
+  chevronDown: ArrowDown01Icon,
 };
 
 export type IconName = keyof typeof Icons;
