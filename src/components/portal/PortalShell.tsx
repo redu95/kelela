@@ -1,5 +1,6 @@
 "use client";
 // Full-width web layout for the partner portal: sidebar + top bar.
+import BrandMark from "@/components/shared/BrandMark";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Icon, { type IconName } from "@/components/shared/Icon";
@@ -23,7 +24,7 @@ export default function PortalShell({ account, nav, children }: { account: Publi
     <div className="flex min-h-screen bg-bg">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-primary text-white md:flex">
         <div className="flex items-center gap-2 px-6 py-6">
-          <Icon name="shield" size={28} />
+          <BrandMark size={40} tone="white" />
           <div>
             <p className="text-lg font-bold leading-none">ከለላ Kelela</p>
             <p className="text-xs text-accent">Partner portal</p>

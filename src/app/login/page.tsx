@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/shared/BrandMark";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Icon from "@/components/shared/Icon";
@@ -40,7 +41,7 @@ function LoginForm() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <section className="hidden flex-col justify-between bg-primary p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
-          <Icon name="shield" size={36} />
+          <BrandMark size={52} tone="white" />
           <div>
             <p className="text-2xl font-bold leading-none">ከለላ Kelela</p>
             <p className="text-sm text-accent">Partner portal</p>
@@ -65,7 +66,7 @@ function LoginForm() {
 
       <section className="flex items-center justify-center bg-bg p-6">
         <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden"><p className="flex items-center gap-2 text-2xl font-bold text-primary"><Icon name="shield" size={28} /> Kelela partner portal</p></div>
+          <div className="mb-8 lg:hidden"><p className="flex items-center gap-2 text-2xl font-bold text-primary"><BrandMark size={36} /> Kelela partner portal</p></div>
           <h2 className="text-3xl font-bold text-ink">Sign in</h2>
           <p className="mt-1 text-sm text-muted">Accounts are created by the Kelela admin after the organisation is verified.</p>
 

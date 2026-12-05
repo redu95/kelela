@@ -3,6 +3,7 @@
 // On real phones (< md) there is no frame – the app is full screen.
 // `transform` on .phone-screen makes `position: fixed` children (nav, Exit, chat bar)
 // stick to the phone screen instead of the browser window.
+import BrandMark from "@/components/shared/BrandMark";
 import { useEffect, useState } from "react";
 import Icon from "./Icon";
 
@@ -19,7 +20,7 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
     <div className="md:flex md:min-h-screen md:items-center md:justify-center md:gap-16 md:bg-gradient-to-br md:from-secondary md:via-bg md:to-accent/40 md:p-6">
       <aside className="hidden max-w-xs lg:block">
         <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-muted">
-          <Icon name="shield" size={18} /> Kelela demo
+          <BrandMark size={28} /> Kelela demo
         </p>
         <p className="mt-3 text-4xl font-bold leading-tight text-primary">Hidden inside a moon calendar.</p>
         <p className="mt-4 text-sm text-ink/80">Tap the moon 3× to open Kelela. Exit or Esc twice leaves instantly.</p>

@@ -5,7 +5,18 @@ import { Badge, Button, Card, ConfirmButton, ErrorNote, Field, PageHeader, Synth
 import { api } from "@/lib/api";
 import type { Post } from "@/lib/types";
 
-const empty = { kind: "event" as Post["kind"], title: "", body: "", date: "", place: "" };
+const empty = { kind: "event" as Post["kind"], title: "", body: "", date: "", place: "", imageUrl: "", imageAlt: "" };
+
+/** Resize & re-encode in the browser: max 1200px, JPEG 80%. Re-encoding also strips EXIF/GPS metadata. */
+async function toSafeDataUrl(file: File): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8);
+}
 
 export default function EventsAdmin() {
   const [list, setList] = useState<Post[]>([]);
@@ -25,6 +36,8 @@ export default function EventsAdmin() {
         kind: form.kind, title: form.title, body: form.body,
         date: form.kind === "event" ? form.date : undefined,
         place: form.kind === "event" ? form.place || undefined : undefined,
+        imageUrl: form.imageUrl || undefined,
+        imageAlt: form.imageAlt || undefined,
       });
       setForm({ ...empty, kind: form.kind });
       setSaved(true);
@@ -58,6 +71,10 @@ export default function EventsAdmin() {
                         : <Badge tone="grey">Post</Badge>}
                     </td>
                     <td className="max-w-sm px-4 py-3">
+                      {p.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={p.imageUrl} alt={p.imageAlt ?? ""} className="mb-2 h-16 w-28 rounded-lg object-cover" />
+                      )}
                       <p className="font-semibold text-ink">{p.title}</p>
                       <p className="line-clamp-2 text-xs text-muted">{p.body}</p>
                     </td>
@@ -91,6 +108,27 @@ export default function EventsAdmin() {
                 <Field label="Date"><input type="date" value={form.date} min={today} onChange={(e) => setForm({ ...form, date: e.target.value })} required className={inputCls} /></Field>
                 <Field label="Place" hint="Public venues only – never a shelter address."><input value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} className={inputCls} /></Field>
               </div>
+            )}
+            <Field label="Image (optional)" hint="JPEG/PNG/WebP. Resized in your browser; location data is removed. Never use photos of real survivors or children.">
+              {form.imageUrl ? (
+                <div className="flex items-start gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={form.imageUrl} alt="" className="h-24 w-40 rounded-xl object-cover" />
+                  <Button small variant="ghost" icon="trash" onClick={() => setForm({ ...form, imageUrl: "", imageAlt: "" })}>Remove</Button>
+                </div>
+              ) : (
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="text-sm"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    try { setForm({ ...form, imageUrl: await toSafeDataUrl(f) }); } catch { setError("Could not read that image."); }
+                  }} />
+              )}
+            </Field>
+            {form.imageUrl && (
+              <Field label="Image description" hint={'For screen readers, e.g. "Women at a community talk"'}>
+                <input value={form.imageAlt} onChange={(e) => setForm({ ...form, imageAlt: e.target.value })} maxLength={140} className={inputCls} />
+              </Field>
             )}
             <SyntheticNote />
             <ErrorNote message={error} />

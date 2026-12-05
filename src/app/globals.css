@@ -11,6 +11,9 @@
   --color-accent-strong: #c2186f;  /* accent dark enough for white text (SOS, period days) */
   --color-line: #f5c6e4;           /* borders */
   --color-muted: #9c4a7c;          /* hints, inactive tabs */
+  --color-cream: #fff8f0;          /* brand sheet: warm cream */
+  --color-lavender: #c499b8;       /* brand sheet: soft lavender */
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
 
   /* Outfit for Latin; Ethiopic falls back to system fonts (Outfit has no Ge'ez glyphs) */
   --font-sans: var(--font-outfit), "Noto Sans Ethiopic", "Kefa", "Nyala", ui-sans-serif, system-ui, sans-serif;

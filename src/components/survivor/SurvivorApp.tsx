@@ -1,4 +1,5 @@
 "use client";
+import BrandMark from "@/components/shared/BrandMark";
 import Icon from "@/components/shared/Icon";
 import { useEffect, useState } from "react";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
@@ -60,7 +61,7 @@ export default function SurvivorApp({
     <div className="mx-auto flex min-h-screen max-w-md flex-col">
       <header className="flex items-center justify-between p-4">
         <button onClick={onLock} className="flex items-center gap-2" aria-label="Lock">
-          <Icon name="shield" size={26} className="text-primary" />
+          <BrandMark size={32} />
           <span className="text-lg font-bold">ከለላ Kelela</span>
         </button>
         <LanguageSwitcher lang={lang} setLang={setLang} />

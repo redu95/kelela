@@ -1,6 +1,7 @@
 "use client";
 // First-time setup. NOT registration: no name, phone number or email.
 // She creates a PIN, an emergency (duress) PIN, a secret code phrase, her area and who she trusts.
+import BrandMark from "@/components/shared/BrandMark";
 import { useState } from "react";
 import Icon from "@/components/shared/Icon";
 import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
@@ -90,7 +91,7 @@ export default function Setup({
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-5 p-6">
       <header className="flex items-center justify-between">
-        <span className="flex items-center gap-2 font-bold"><Icon name="shield" className="text-primary" /> ከለላ Kelela</span>
+        <span className="flex items-center gap-2 font-bold"><BrandMark size={30} /> ከለላ Kelela</span>
         <LanguageSwitcher lang={lang} setLang={setLang} />
       </header>
       {idx >= 0 && (

@@ -110,6 +110,8 @@ export interface Post {
   body: string;
   date?: string;
   place?: string;
+  imageUrl?: string; // uploaded & re-encoded in the browser (strips EXIF/GPS), stored as data URL
+  imageAlt?: string; // short description for screen readers
 }
 
 export interface ChatEntry {

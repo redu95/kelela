@@ -6,7 +6,13 @@ export const tx = (lang: Lang, v: L) => v[lang] ?? v.en;
 
 export const COPY = {
   nav: { news: { en: "News & events", am: "ዜናና ዝግጅቶች" }, rights: { en: "Know your rights", am: "መብትሽን እወቂ" }, help: { en: "Get help", am: "እርዳታ" }, app: { en: "Safe app", am: "ደህንነቱ የተጠበቀ መተግበሪያ" } },
-  heroTitle: { en: "You are not alone. Help is free and confidential.", am: "ብቻሽን አይደለሽም። እርዳታ ነፃና ሚስጥራዊ ነው።" },
+  heroTitle1: { en: "You are not alone.", am: "ብቻሽን አይደለሽም።" },
+  heroTitle2: { en: "Help is free and confidential.", am: "እርዳታ ነፃና ሚስጥራዊ ነው።" },
+  getHelp: { en: "Get help", am: "እርዳታ ያግኙ" },
+  footerTagline: { en: "Information, safe reporting and verified support for women and girls facing violence in Ethiopia.", am: "በኢትዮጵያ ጥቃት ለሚደርስባቸው ሴቶችና ልጃገረዶች መረጃ፣ ደህንነቱ የተጠበቀ ሪፖርትና የተረጋገጠ ድጋፍ።" },
+  footLearn: { en: "Learn", am: "ይማሩ" },
+  footHelp: { en: "Get help", am: "እርዳታ" },
+  footPartners: { en: "Partners", am: "አጋሮች" },
   heroBody: {
     en: "Information on gender-based violence, your rights, community events and verified services across Ethiopia – in Amharic, Afaan Oromo and English.",
     am: "ስለ ጾታዊ ጥቃት፣ ስለ መብትሽ፣ ስለ ማህበረሰብ ዝግጅቶችና በመላው ኢትዮጵያ ስላሉ የተረጋገጡ አገልግሎቶች መረጃ።",
