@@ -6,11 +6,20 @@ import { useState } from "react";
 import CycleTracker from "@/components/disguise/CycleTracker";
 import PinPad from "@/components/disguise/PinPad";
 import SurvivorApp from "@/components/survivor/SurvivorApp";
+import PhoneFrame from "@/components/shared/PhoneFrame";
 import type { Lang } from "@/lib/types";
 
 type Screen = "tracker" | "pin" | "app" | "decoy";
 
 export default function Home() {
+  return (
+    <PhoneFrame>
+      <Survivor />
+    </PhoneFrame>
+  );
+}
+
+function Survivor() {
   const [screen, setScreen] = useState<Screen>("tracker");
   const [lang, setLang] = useState<Lang>("en");
   const [profileId, setProfileId] = useState<string | null>(null);

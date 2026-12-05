@@ -76,13 +76,19 @@ export interface Service {
   synthetic: true;
 }
 
+export type ProfessionalRole = "doctor" | "lawyer" | "counsellor" | "social_worker";
+export type ProfessionalStatus = "pending" | "verified" | "suspended";
+
 export interface Professional {
   id: string;
   name: string;
-  role: "doctor" | "lawyer" | "counsellor" | "social_worker";
+  role: ProfessionalRole;
   languages: Lang[];
-  verifiedBy: string;
+  verifiedBy: string; // licensing body that confirmed them
+  licenceNo: string; // SYNTHETIC in the demo
   availability: string;
+  status: ProfessionalStatus; // survivors only ever see "verified"
+  createdAt: string;
   synthetic: true;
 }
 
@@ -112,6 +118,32 @@ export interface ChatReply {
   kind: "answer" | "danger" | "fallback";
   helplines?: Helpline[];
   offerHuman: boolean;
+}
+
+// ---- Partner portal (police & organisations) ----
+export type OrgRole = "admin" | "police" | "one_stop_centre" | "legal_aid" | "shelter";
+
+export interface OrgAccount {
+  id: string;
+  orgName: string;
+  email: string;
+  role: OrgRole;
+  serviceId?: string; // which verified service this account answers for
+  passwordHash: string; // scrypt, never sent to the browser
+  active: boolean;
+  createdAt: string;
+}
+
+export type PublicOrgAccount = Omit<OrgAccount, "passwordHash">;
+
+export interface AdminStats {
+  alertsOpen: number;
+  alertsTotal: number;
+  reportsTotal: number;
+  professionalsVerified: number;
+  professionalsPending: number;
+  upcomingEvents: number;
+  orgAccounts: number;
 }
 
 export type UnlockResult = { result: "ok"; profileId: string } | { result: "decoy" } | { result: "invalid" };

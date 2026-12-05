@@ -2,8 +2,11 @@
 // hot-reload doesn't wipe it. SERVER ONLY – never import from a client component.
 // Swap for SQLite/Postgres later without changing the API routes' contracts.
 import { createHash, randomBytes, randomUUID } from "crypto";
-import type { Alert, Post, Profile, Report } from "./types";
+import type { Alert, OrgAccount, Post, Professional, Profile, Report } from "./types";
 import postsSeed from "@/data/posts.json";
+import professionalsSeed from "@/data/professionals.json";
+import { DEMO_ACCOUNTS } from "@/data/demo-accounts";
+import { hashPassword } from "./password";
 
 export const DEMO_PROFILE_ID = "demo-profile";
 const LOCATION_TTL_HOURS = 24;
@@ -13,11 +16,20 @@ export function hashPin(pin: string): string {
   return createHash("sha256").update(`kelela:${pin}`).digest("hex");
 }
 
+export interface Session {
+  accountId: string;
+  expiresAt: number;
+}
+
 interface Db {
   profiles: Map<string, Profile>;
   reports: Report[];
   alerts: Alert[];
   posts: Post[];
+  professionals: Professional[];
+  orgs: Map<string, OrgAccount>; // partner-portal accounts (police, OSC, legal aid, shelter, admin)
+  sessions: Map<string, Session>; // token -> session
+  loginFailures: Map<string, { count: number; lockedUntil: number }>;
 }
 
 function seed(): Db {
@@ -36,11 +48,24 @@ function seed(): Db {
     reports: [],
     alerts: [],
     posts: postsSeed as Post[],
+    professionals: professionalsSeed as Professional[],
+    orgs: new Map(
+      DEMO_ACCOUNTS.map((a, i) => {
+        const id = `org-${i + 1}`;
+        const acc: OrgAccount = {
+          id, orgName: a.orgName, email: a.email, role: a.role, serviceId: a.serviceId,
+          passwordHash: hashPassword(a.password), active: true, createdAt: new Date().toISOString(),
+        };
+        return [id, acc];
+      }),
+    ),
+    sessions: new Map(),
+    loginFailures: new Map(),
   };
 }
 
-const g = globalThis as unknown as { __kelelaDb?: Db };
-export const db: Db = g.__kelelaDb ?? (g.__kelelaDb = seed());
+const g = globalThis as unknown as { __kelelaDbV2?: Db };
+export const db: Db = g.__kelelaDbV2 ?? (g.__kelelaDbV2 = seed());
 
 export function newId(): string {
   return randomUUID();

@@ -17,8 +17,16 @@ npm run dev
 | URL | Who |
 |---|---|
 | http://localhost:3000 | Survivor app (looks like the Chereka cycle calendar) |
-| http://localhost:3000/responder | Police / One-Stop Centre dashboard |
-| http://localhost:3000/admin | Admin: posts & events |
+| http://localhost:3000/login | Partner portal sign-in (police, organisations, admin) |
+| http://localhost:3000/responder | Responder dashboard (police, One-Stop Centre, legal aid, shelter) |
+| http://localhost:3000/admin | Admin: overview, experts, events & posts, partner accounts |
+
+On a laptop the survivor app is shown inside a phone frame; on a real phone it is full screen.
+
+### Partner portal demo accounts (synthetic, local only)
+Defined in `src/data/demo-accounts.ts` and clickable on the login page in dev mode.
+Roles: admin · police · one_stop_centre · legal_aid · shelter. 5 wrong passwords → 5-minute lock.
+Accounts and sessions live in memory: restarting `npm run dev` resets everything.
 
 ### Demo credentials (synthetic)
 | | |
@@ -33,7 +41,7 @@ npm run dev
 1. Calendar opens → tap the moon 3× → PIN `1234` → Kelela.
 2. **Report**: anonymous by default, area (no GPS), type from a menu, choose who receives it → reference code + nearest verified services.
 3. **Code word**: in Ask, type "remind me to buy red tomatoes" → normal reply; alert appears on `/responder`.
-4. **Responder**: sees only consented fields → Acknowledge → Dispatch → Close (location deleted).
+4. **Responder** (sign in as police at `/login`): sees only consented fields → Acknowledge → Dispatch → Close (location deleted).
 5. **Chatbot**: "what is economic abuse?" → vetted answer; "he is going to kill me" → helplines 991 / 7711 first.
 6. **Quick exit** at any moment → weather page, Back button doesn't return.
 

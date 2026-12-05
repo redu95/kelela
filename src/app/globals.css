@@ -29,3 +29,11 @@
   h5 { font-size: 1.333rem; }  /* 21.28px */
   small { font-size: 0.750rem; } /* 12px */
 }
+
+/* Phone frame (laptop / projector demo). See components/shared/PhoneFrame.tsx */
+@media (min-width: 48rem) {
+  .phone-screen { transform: translateZ(0); }            /* fixed children stick to the phone */
+  .phone-screen .min-h-screen { min-height: 100%; }      /* "full screen" = full phone */
+  .phone-scroll { scrollbar-width: none; }
+  .phone-scroll::-webkit-scrollbar { display: none; }
+}

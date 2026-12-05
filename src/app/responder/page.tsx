@@ -1,13 +1,9 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import AlertBoard from "@/components/responder/AlertBoard";
+import { currentOrg, toPublic } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Kelela – Responder Dashboard" };
-
-// Demo: no login. Real version: verified org accounts with MFA + role-based access.
-export default function ResponderPage() {
-  return (
-    <div className="min-h-screen bg-slate-100">
-      <AlertBoard />
-    </div>
-  );
+export default async function ResponderPage() {
+  const acc = await currentOrg();
+  if (!acc) redirect("/login?next=/responder");
+  return <AlertBoard account={toPublic(acc)} />;
 }

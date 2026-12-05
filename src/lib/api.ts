@@ -1,8 +1,13 @@
 // Frontend fetch helpers. Components call these – never fetch() directly –
 // so the team can mock or change endpoints in one place.
 import type {
-  AbuseType, Alert, ChatReply, GeoPoint, Lang, Post, Professional, Recipient, Report, Service, UnlockResult,
+  AbuseType, AdminStats, Alert, ChatReply, GeoPoint, Lang, OrgRole, Post, Professional, ProfessionalStatus,
+  PublicOrgAccount, Recipient, Report, Service, UnlockResult,
 } from "./types";
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -10,7 +15,10 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
     cache: "no-store",
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`);
+  }
   return res.json() as Promise<T>;
 }
 
@@ -37,10 +45,34 @@ export const api = {
   professionals: () => req<Professional[]>("/api/professionals"),
 
   posts: () => req<Post[]>("/api/posts"),
-  addPost: (body: Omit<Post, "id" | "createdAt">) => req<Post>("/api/posts", { method: "POST", body: JSON.stringify(body) }),
 
-  // Responder side
-  alerts: (as: Recipient) => req<{ alerts: Alert[]; reports: Report[] }>(`/api/alerts?as=${as}`),
+  // Partner portal (police & organisations)
+  login: (email: string, password: string) =>
+    req<{ account: PublicOrgAccount }>("/api/org/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  logout: () => req<{ ok: true }>("/api/org/logout", { method: "POST" }),
+  me: () => req<PublicOrgAccount>("/api/org/me"),
+
+  // Responder side (role comes from the session, not the URL)
+  alerts: () => req<{ alerts: Alert[]; reports: Report[] }>("/api/alerts"),
   setAlertStatus: (id: string, status: Alert["status"]) =>
     req<Alert>(`/api/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+
+  // Admin dashboard
+  admin: {
+    stats: () => req<AdminStats>("/api/admin/stats"),
+    professionals: () => req<Professional[]>("/api/admin/professionals"),
+    addProfessional: (body: Pick<Professional, "name" | "role" | "languages" | "verifiedBy" | "licenceNo" | "availability">) =>
+      req<Professional>("/api/admin/professionals", { method: "POST", body: JSON.stringify(body) }),
+    setProfessionalStatus: (id: string, status: ProfessionalStatus) =>
+      req<Professional>(`/api/admin/professionals/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+    removeProfessional: (id: string) => req<{ ok: true }>(`/api/admin/professionals/${id}`, { method: "DELETE" }),
+    events: () => req<Post[]>("/api/admin/events"),
+    addEvent: (body: Omit<Post, "id" | "createdAt">) => req<Post>("/api/admin/events", { method: "POST", body: JSON.stringify(body) }),
+    removeEvent: (id: string) => req<{ ok: true }>(`/api/admin/events/${id}`, { method: "DELETE" }),
+    orgs: () => req<PublicOrgAccount[]>("/api/admin/orgs"),
+    addOrg: (body: { orgName: string; email: string; role: OrgRole; serviceId?: string; password: string }) =>
+      req<PublicOrgAccount>("/api/admin/orgs", { method: "POST", body: JSON.stringify(body) }),
+    setOrgActive: (id: string, active: boolean) =>
+      req<PublicOrgAccount>(`/api/admin/orgs/${id}`, { method: "PATCH", body: JSON.stringify({ active }) }),
+  },
 };

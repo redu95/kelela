@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
-import professionals from "@/data/professionals.json";
+import { db } from "@/lib/store";
 
+// Survivors only ever see verified experts. Licence numbers stay internal.
 export async function GET() {
-  return NextResponse.json(professionals);
+  const list = db.professionals
+    .filter((p) => p.status === "verified")
+    .map(({ licenceNo: _internal, ...p }) => p);
+  return NextResponse.json(list);
 }

@@ -48,3 +48,10 @@ Postgres hosted in Ethiopia (Proclamation 1321/2024), encryption at rest, verifi
 | 3 | `ChatPanel`, `api/chat`, `lib/codeword.ts`, `lib/danger.ts`, `data/chat-content.json` |
 | 4 | `app/api/*`, `lib/store.ts`, `lib/geo.ts`, `components/responder` |
 | 5 | `docs/`, `data/`, `ProfessionalsPanel`, `FeedPanel`, `app/admin`, translations, deck & demo video |
+
+## Partner portal (police & organisations)
+- `/login` → scrypt-hashed passwords, random session token in an httpOnly, SameSite=Strict cookie (8 h), 5 failed attempts → 5 min lock, same error for unknown email or wrong password.
+- Roles: `admin`, `police`, `one_stop_centre`, `legal_aid`, `shelter`. Server layouts check the role before rendering; every API checks it again.
+- Responders: the role comes from the session (not the URL), so a police account can never request One-Stop Centre data.
+- Admin: manages experts (pending → verified → suspended), events & posts, partner accounts (create / deactivate – deactivation ends sessions). Admin sees **counts only**, never case details.
+- Experts are visible to survivors only when `verified`; licence numbers never leave the admin area.

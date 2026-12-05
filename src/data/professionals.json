@@ -1,5 +1,63 @@
 [
-  { "id": "pro-01", "name": "Dr. Test Doctor 01 (SYNTHETIC)", "role": "doctor", "languages": ["am", "en"], "verifiedBy": "Sample Medical Association", "availability": "Tue & Thu evenings", "synthetic": true },
-  { "id": "pro-02", "name": "Att. Test Lawyer 02 (SYNTHETIC)", "role": "lawyer", "languages": ["am", "om", "en"], "verifiedBy": "Sample Bar Association", "availability": "Saturdays", "synthetic": true },
-  { "id": "pro-03", "name": "Test Counsellor 03 (SYNTHETIC)", "role": "counsellor", "languages": ["am", "en"], "verifiedBy": "Sample Psychologists Association", "availability": "Weekdays 18:00–20:00", "synthetic": true }
+  {
+    "id": "pro-01",
+    "name": "Dr. Test Doctor 01 (SYNTHETIC)",
+    "role": "doctor",
+    "languages": [
+      "am",
+      "en"
+    ],
+    "verifiedBy": "Sample Medical Association",
+    "availability": "Tue & Thu evenings",
+    "synthetic": true,
+    "licenceNo": "MOH-TEST-0001",
+    "status": "verified",
+    "createdAt": "2026-11-20T08:00:00.000Z"
+  },
+  {
+    "id": "pro-02",
+    "name": "Att. Test Lawyer 02 (SYNTHETIC)",
+    "role": "lawyer",
+    "languages": [
+      "am",
+      "om",
+      "en"
+    ],
+    "verifiedBy": "Sample Bar Association",
+    "availability": "Saturdays",
+    "synthetic": true,
+    "licenceNo": "BAR-TEST-0002",
+    "status": "verified",
+    "createdAt": "2026-11-20T08:00:00.000Z"
+  },
+  {
+    "id": "pro-03",
+    "name": "Test Counsellor 03 (SYNTHETIC)",
+    "role": "counsellor",
+    "languages": [
+      "am",
+      "en"
+    ],
+    "verifiedBy": "Sample Psychologists Association",
+    "availability": "Weekdays 18:00–20:00",
+    "synthetic": true,
+    "licenceNo": "PSY-TEST-0003",
+    "status": "verified",
+    "createdAt": "2026-11-20T08:00:00.000Z"
+  },
+  {
+    "id": "pro-04",
+    "name": "Test Social Worker 04 (SYNTHETIC)",
+    "role": "social_worker",
+    "languages": [
+      "om",
+      "am"
+    ],
+    "verifiedBy": "Sample Social Workers Association",
+    "licenceNo": "SW-TEST-0004",
+    "availability": "Mondays",
+    "status": "pending",
+    "createdAt": "2026-12-01T08:00:00.000Z",
+    "synthetic": true
+  }
 ]

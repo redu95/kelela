@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRole, RESPONDER_ROLES } from "@/lib/auth";
 import { db, locationExpiry, newId, withoutExpiredLocation } from "@/lib/store";
 import { nearestServices, regionCenter } from "@/lib/geo";
 import type { Alert, GeoPoint, Recipient } from "@/lib/types";
@@ -33,14 +34,15 @@ export async function POST(req: Request) {
   return NextResponse.json({ id: alert.id, assignedService: assigned });
 }
 
-// Responder dashboard polling: only what she consented to share with this recipient type.
-export async function GET(req: Request) {
-  const as = new URL(req.url).searchParams.get("as") as Recipient | null;
-  const alerts = db.alerts
-    .filter((a) => !as || a.recipients.includes(as))
-    .map(withoutExpiredLocation);
+// Responder dashboard polling. Signed-in partners only; each sees ONLY what
+// the survivor chose to share with their type of organisation.
+export async function GET() {
+  const acc = await requireRole(RESPONDER_ROLES);
+  if (!acc) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const as = acc.role as Recipient;
+  const alerts = db.alerts.filter((a) => a.recipients.includes(as)).map(withoutExpiredLocation);
   const reports = db.reports
-    .filter((r) => !as || r.shareWith.includes(as))
+    .filter((r) => r.shareWith.includes(as))
     .map(({ profileId: _hidden, ...r }) => r); // responders never see the profile link
   return NextResponse.json({ alerts, reports });
 }

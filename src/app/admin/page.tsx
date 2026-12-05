@@ -1,42 +1,47 @@
 "use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import Icon from "@/components/shared/Icon";
-import { useState } from "react";
+import { Card, PageHeader, StatCard } from "@/components/portal/ui";
 import { api } from "@/lib/api";
+import type { AdminStats } from "@/lib/types";
 
-// Demo admin: add posts/events to the survivor News tab. Add auth before any real use.
-export default function AdminPage() {
-  const [kind, setKind] = useState<"post" | "event">("post");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [date, setDate] = useState("");
-  const [place, setPlace] = useState("");
-  const [msg, setMsg] = useState("");
-
-  async function publish() {
-    if (!title || !body) return;
-    await api.addPost({ kind, title, body, date: date || undefined, place: place || undefined });
-    setTitle(""); setBody(""); setDate(""); setPlace("");
-    setMsg("Published ✓");
-    setTimeout(() => setMsg(""), 2000);
-  }
+export default function AdminOverview() {
+  const [s, setS] = useState<AdminStats | null>(null);
+  useEffect(() => {
+    const load = () => api.admin.stats().then(setS).catch(() => {});
+    load();
+    const id = setInterval(load, 5000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col gap-3 bg-slate-100 p-6 text-slate-800">
-      <h1 className="flex items-center gap-2 text-2xl font-bold"><Icon name="shield" size={28} /> Kelela Admin – Posts & Events</h1>
-      <select value={kind} onChange={(e) => setKind(e.target.value as "post" | "event")} className="rounded-lg border bg-white px-3 py-2">
-        <option value="post">Post / tip</option>
-        <option value="event">Event</option>
-      </select>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="rounded-lg border bg-white px-3 py-2" />
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Body" rows={4} className="rounded-lg border bg-white px-3 py-2" />
-      {kind === "event" && (
-        <>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded-lg border bg-white px-3 py-2" />
-          <input value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Place" className="rounded-lg border bg-white px-3 py-2" />
-        </>
-      )}
-      <button onClick={publish} className="rounded-lg bg-slate-800 py-2 font-semibold text-white">Publish</button>
-      <p className="text-sm text-green-700">{msg}</p>
-    </main>
+    <>
+      <PageHeader title="Overview" subtitle="Platform health at a glance. Admins see counts only – never case details." />
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <StatCard label="Open alerts" value={s?.alertsOpen ?? "–"} icon="sos" tone="red" />
+        <StatCard label="Reports received" value={s?.reportsTotal ?? "–"} icon="report" />
+        <StatCard label="Verified experts" value={s?.professionalsVerified ?? "–"} icon="verified" />
+        <StatCard label="Experts awaiting verification" value={s?.professionalsPending ?? "–"} icon="clock" tone="amber" />
+        <StatCard label="Upcoming events" value={s?.upcomingEvents ?? "–"} icon="calendar" />
+        <StatCard label="Partner accounts" value={s?.orgAccounts ?? "–"} icon="org" />
+      </div>
+
+      <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        {[
+          { href: "/admin/professionals", icon: "userAdd" as const, title: "Add a volunteer expert", body: "Doctors, lawyers, counsellors and social workers. Verify their licence before survivors can see them." },
+          { href: "/admin/events", icon: "calendarAdd" as const, title: "Publish an event or tip", body: "Shows in the survivor News tab – e.g. 16 Days of Activism talks." },
+          { href: "/admin/organisations", icon: "police" as const, title: "Create a partner account", body: "Police stations, One-Stop Centres, legal aid and shelters." },
+        ].map((x) => (
+          <Link key={x.href} href={x.href}>
+            <Card className="h-full transition hover:border-primary hover:shadow-md">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary"><Icon name={x.icon} /></span>
+              <p className="mt-3 font-bold text-ink">{x.title}</p>
+              <p className="mt-1 text-sm text-muted">{x.body}</p>
+            </Card>
+          </Link>
+        ))}
+      </div>
+    </>
   );
 }
