@@ -1,6 +1,6 @@
 "use client";
 // Makes the disguised app installable ("Add to Home Screen") with its NEUTRAL calendar name & icon.
-// Injected only on the survivor route "/" – never on the public site, so the public page
+// Injected only on the survivor route "/kelela" – never on the public site, so the public page
 // never reveals the disguise. No service worker: nothing is cached on her phone.
 import { useEffect } from "react";
 

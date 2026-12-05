@@ -10,8 +10,8 @@ import { ROLE_LABEL } from "@/lib/roles";
 export const metadata: Metadata = { title: "Kelela – demo guide", robots: { index: false, follow: false } };
 
 const PARTS = [
-  { href: "/", title: "1 · Survivor app (disguised)", body: "Looks like the Chereka cycle calendar. Tap the moon 3× → setup (or “use the demo profile”: PIN 1234, duress 0000, code phrase “red tomatoes”)." },
-  { href: "/kelela", title: "2 · Public website", body: "Awareness site: helplines, news & events, rights, services, Ask Kelela assistant. Never names the disguised app." },
+  { href: "/kelela", title: "1 · Survivor app (disguised)", body: "Looks like the Chereka cycle calendar. Tap the moon 3× → setup (or “use the demo profile”: PIN 1234, duress 0000, code phrase “red tomatoes”)." },
+  { href: "/", title: "2 · Public website", body: "Awareness site: helplines, news & events, rights, services, Ask Kelela assistant. Never names the disguised app." },
   { href: "/login", title: "3 · Partner portal", body: "Police, One-Stop Centre, legal aid, shelter → alerts, reports & consent-based referrals. Admin → experts, events, partner accounts, audit log." },
 ];
 

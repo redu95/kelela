@@ -16,8 +16,9 @@ npm run dev
 
 | URL | Who |
 |---|---|
-| http://localhost:3000 | Survivor app (looks like the Chereka cycle calendar) |
-| http://localhost:3000/kelela | Public awareness site (news & events, rights, helplines, partners). In production: its own domain, never names the disguised app |
+| http://localhost:3000/kelela | Survivor app (looks like the Chereka cycle calendar) |
+| http://localhost:3000 | Public awareness site (news & events, rights, helplines, partners). In production: its own domain, never names the disguised app |
+| http://localhost:3000/demo | Demo guide: links to everything + partner logins (demo mode only) |
 | http://localhost:3000/login | Partner portal sign-in (police, organisations, admin) |
 | http://localhost:3000/responder | Responder dashboard (police, One-Stop Centre, legal aid, shelter) |
 | http://localhost:3000/admin | Admin: overview, experts, events & posts, partner accounts |

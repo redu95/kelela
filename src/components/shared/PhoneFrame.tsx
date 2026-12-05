@@ -28,7 +28,7 @@ export default function PhoneFrame({ children }: { children: React.ReactNode }) 
         <p className="mt-6 inline-block rounded bg-amber-100 px-2 py-1 text-xs font-bold text-amber-800">SYNTHETIC DATA ONLY</p>
         <nav className="mt-8 flex flex-col gap-2 text-sm font-semibold">
           <a href="/demo" className="text-primary underline">Demo guide (all links &amp; logins) →</a>
-          <a href="/kelela" className="text-primary underline">Public website →</a>
+          <a href="/" className="text-primary underline">Public website →</a>
           <a href="/login" className="text-primary underline">Partner portal (police, admin) →</a>
         </nav>
       </aside>}
