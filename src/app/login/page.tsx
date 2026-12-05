@@ -1,4 +1,5 @@
 "use client";
+import { DEMO_MODE } from "@/lib/demoMode";
 import BrandMark from "@/components/shared/BrandMark";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -82,7 +83,7 @@ function LoginForm() {
             <p className="text-xs text-muted">5 wrong attempts lock the account for 5 minutes.</p>
           </form>
 
-          {process.env.NODE_ENV !== "production" && (
+          {DEMO_MODE && (
             <div className="mt-8 rounded-2xl border border-dashed border-line bg-white p-4">
               <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">Demo accounts (synthetic, dev only)</p>
               <div className="grid gap-1">

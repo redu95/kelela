@@ -1,6 +1,7 @@
 // In-memory store for the hackathon demo. Lives on globalThis so Next.js
 // hot-reload doesn't wipe it. SERVER ONLY – never import from a client component.
 // Swap for SQLite/Postgres later without changing the API routes' contracts.
+import { DEMO_MODE } from "./demoMode";
 import { createHash, randomBytes, randomUUID } from "crypto";
 import type { Alert, AuditEntry, OrgAccount, Post, Professional, Profile, Referral, Report } from "./types";
 import postsSeed from "@/data/posts.json";
@@ -58,7 +59,7 @@ function seed(): Db {
   };
   return {
     // The demo profile exists only in development.
-    profiles: new Map<string, Profile>(process.env.NODE_ENV === "production" ? [] : [[demo.id, demo]]),
+    profiles: new Map<string, Profile>(DEMO_MODE ? [[demo.id, demo]] : []),
     reports: [],
     alerts: [],
     posts: postsSeed as Post[],

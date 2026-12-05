@@ -1,6 +1,7 @@
 "use client";
 // First-time setup. NOT registration: no name, phone number or email.
 // She creates a PIN, an emergency (duress) PIN, a secret code phrase, her area and who she trusts.
+import { DEMO_MODE } from "@/lib/demoMode";
 import BrandMark from "@/components/shared/BrandMark";
 import { useState } from "react";
 import Icon from "@/components/shared/Icon";
@@ -111,7 +112,7 @@ export default function Setup({
           <div className="mt-auto flex flex-col gap-2">
             <button onClick={() => setStep("pin")} className={btn}>{t(lang, "setup.start")}</button>
             <button onClick={() => setStep("restore")} className={ghost}>{t(lang, "setup.haveCode")}</button>
-            {process.env.NODE_ENV !== "production" && (
+            {DEMO_MODE && (
               <button onClick={() => { setDeviceKey(DEMO_DEVICE); onReady(null); }} className="text-xs text-muted underline">
                 Dev only: use the demo profile (PIN 1234 · duress 0000 · &quot;red tomatoes&quot;)
               </button>
