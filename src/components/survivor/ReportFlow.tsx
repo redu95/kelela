@@ -25,7 +25,7 @@ export default function ReportFlow({ lang, profileId }: { lang: Lang; profileId:
     setBusy(true);
     try {
       const res = await api.createReport({
-        profileId: anonymous ? undefined : profileId,
+        profileId, // never shown to partners; lets her control her case
         regionId, abuseType, details: details || undefined, anonymous, shareWith,
         wantsCallback, callbackPhone: wantsCallback ? phone : undefined,
       });

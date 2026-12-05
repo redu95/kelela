@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db, newId, newReferenceCode } from "@/lib/store";
+import { audit, db, newId, newReferenceCode } from "@/lib/store";
 import { nearestServices, regionCenter } from "@/lib/geo";
 import type { AbuseType, Recipient, Report } from "@/lib/types";
 
@@ -28,11 +28,14 @@ export async function POST(req: Request) {
     wantsCallback: !!b.wantsCallback,
     callbackPhone: b.wantsCallback ? b.callbackPhone?.slice(0, 20) : undefined,
     status: "received",
+    // "Anonymous" = partners never learn who she is. Kelela keeps this internal link
+    // (never sent to partners) so she can approve referrals and withdraw consent.
+    ownerProfileId: b.profileId && db.profiles.has(b.profileId) ? b.profileId : undefined,
   };
   db.reports.unshift(report);
 
   // Log events, not people.
-  console.info(JSON.stringify({ event: "report_submitted", report_id: report.id }));
+  audit("Survivor", "report submitted", report.referenceCode);
 
   const nearest = nearestServices(regionCenter(report.regionId), shareWith, 3);
   return NextResponse.json({ id: report.id, referenceCode: report.referenceCode, nearest });

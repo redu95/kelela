@@ -31,7 +31,7 @@ export default function PortalShell({ account, nav, children }: { account: Publi
         </div>
         <nav className="flex flex-1 flex-col gap-1 px-3">
           {nav.map((n) => {
-            const active = n.href === path || (n.href !== "/admin" && path.startsWith(n.href));
+            const active = n.href === path || (n.href !== "/admin" && n.href !== "/responder" && path.startsWith(n.href));
             return (
               <Link key={n.href} href={n.href}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${active ? "bg-white text-primary" : "text-white/80 hover:bg-white/10"}`}>

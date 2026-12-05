@@ -7,9 +7,11 @@ import Icon, { type IconName } from "@/components/shared/Icon";
 import { Badge, Button, Card, PageHeader, StatCard } from "@/components/portal/ui";
 import { api } from "@/lib/api";
 import { ROLE_LABEL } from "@/lib/roles";
+import { STATUS_LABEL } from "@/lib/referralText";
+import ReferralForm, { type CaseRef } from "./ReferralForm";
 import services from "@/data/services.json";
 import regions from "@/data/regions.json";
-import type { Alert, PublicOrgAccount, Region, Report, Service } from "@/lib/types";
+import type { Alert, PartnerReferral, PublicOrgAccount, Region, Report, Service } from "@/lib/types";
 
 const TRIGGER: Record<Alert["trigger"], { label: string; icon: IconName; hint: string }> = {
   sos_button: { label: "SOS button", icon: "sos", hint: "She pressed SOS in the app." },
@@ -30,10 +32,16 @@ export default function AlertBoard({ account }: { account: PublicOrgAccount }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [reports, setReports] = useState<Report[]>([]);
   const [showClosed, setShowClosed] = useState(false);
+  const [refs, setRefs] = useState<PartnerReferral[]>([]);
+  const [referring, setReferring] = useState<CaseRef | null>(null);
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
     let alive = true;
-    const load = () => api.alerts().then((d) => { if (alive) { setAlerts(d.alerts); setReports(d.reports); } }).catch(() => {});
+    const load = () => {
+      api.alerts().then((d) => { if (alive) { setAlerts(d.alerts); setReports(d.reports); } }).catch(() => {});
+      api.referrals().then((d) => { if (alive) setRefs([...d.outgoing, ...d.incoming]); }).catch(() => {});
+    };
     load();
     const id = setInterval(load, 3000);
     return () => { alive = false; clearInterval(id); };
@@ -45,6 +53,17 @@ export default function AlertBoard({ account }: { account: PublicOrgAccount }) {
     const updated = await api.setAlertStatus(a.id, next);
     setAlerts((xs) => xs.map((x) => (x.id === a.id ? updated : x)));
   }
+
+  const caseRefs = (id: string) => refs.filter((r) => r.caseId === id);
+  const ReferLine = ({ id }: { id: string }) => (
+    <>
+      {caseRefs(id).map((r) => (
+        <p key={r.id} className="flex items-center gap-2 text-xs text-muted">
+          <Icon name="users" size={14} /> {r.direction === "outgoing" ? `→ ${r.toServiceName.split(" (")[0]}` : `← from ${r.fromOrgName.split(" (")[0]}`}: <b className="text-ink">{STATUS_LABEL[r.status]}</b>
+        </p>
+      ))}
+    </>
+  );
 
   const open = alerts.filter((a) => a.status !== "closed");
   const fresh = alerts.filter((a) => a.status === "new").length;
@@ -93,10 +112,19 @@ export default function AlertBoard({ account }: { account: PublicOrgAccount }) {
                 </p>
                 <p className="flex items-center gap-2"><Icon name="service" size={16} className="text-muted" /> {serviceName(a.assignedServiceId)}</p>
                 <p className="flex items-center gap-2 text-muted"><Icon name="clock" size={16} /> {ago(a.createdAt)} · location expires {new Date(a.expiresAt).toLocaleString()}</p>
+                <p className="flex items-center gap-2 text-muted"><Icon name="key" size={16} /> Ref <span className="font-mono font-semibold text-ink">{a.referenceCode}</span>
+                  {a.leadOrgName && <> · Lead: <b className="text-ink">{a.leadOrgName.split(" (")[0]}</b></>}</p>
+                <ReferLine id={a.id} />
               </div>
-              {STATUS_NEXT[a.status] && (
-                <div className="mt-4"><Button small icon="check" onClick={() => advance(a)}>Mark {STATUS_NEXT[a.status]}</Button></div>
-              )}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {STATUS_NEXT[a.status] && <Button small icon="check" onClick={() => advance(a)}>Mark {STATUS_NEXT[a.status]}</Button>}
+                {a.status !== "closed" && (
+                  <Button small variant="soft" icon="users"
+                    onClick={() => setReferring({ kind: "alert", id: a.id, referenceCode: a.referenceCode, regionId: a.regionId, chosen: a.recipients })}>
+                    Refer
+                  </Button>
+                )}
+              </div>
             </Card>
           );
         })}
@@ -107,10 +135,10 @@ export default function AlertBoard({ account }: { account: PublicOrgAccount }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-bg text-xs uppercase tracking-wider text-muted">
-              <tr><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Area</th><th className="px-4 py-3">Identity</th><th className="px-4 py-3">Details</th><th className="px-4 py-3">Callback</th><th className="px-4 py-3">Received</th></tr>
+              <tr><th className="px-4 py-3">Reference</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Area</th><th className="px-4 py-3">Identity</th><th className="px-4 py-3">Details</th><th className="px-4 py-3">Callback</th><th className="px-4 py-3">Received</th><th className="px-4 py-3" /></tr>
             </thead>
             <tbody>
-              {reports.length === 0 && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted">No reports shared with you yet.</td></tr>}
+              {reports.length === 0 && <tr><td colSpan={8} className="px-4 py-10 text-center text-muted">No reports shared with you yet.</td></tr>}
               {reports.map((r) => (
                 <tr key={r.id} className="border-t border-line align-top">
                   <td className="px-4 py-3 font-mono font-semibold">{r.referenceCode}</td>
@@ -119,13 +147,24 @@ export default function AlertBoard({ account }: { account: PublicOrgAccount }) {
                   <td className="px-4 py-3">{r.anonymous ? <Badge tone="grey">Anonymous</Badge> : <Badge>Identified</Badge>}</td>
                   <td className="max-w-xs px-4 py-3 text-muted">{r.details ?? "—"}</td>
                   <td className="px-4 py-3">{r.wantsCallback ? r.callbackPhone : "No"}</td>
-                  <td className="px-4 py-3 text-xs text-muted">{ago(r.createdAt)}</td>
+                  <td className="px-4 py-3 text-xs text-muted">{ago(r.createdAt)}{r.leadOrgName && <p>Lead: {r.leadOrgName.split(" (")[0]}</p>}<ReferLine id={r.id} /></td>
+                  <td className="px-4 py-3 text-right">
+                    <Button small variant="soft" icon="users"
+                      onClick={() => setReferring({ kind: "report", id: r.id, referenceCode: r.referenceCode, regionId: r.regionId, chosen: r.shareWith })}>
+                      Refer
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Card>
+      {referring && (
+        <ReferralForm account={account} caseRef={referring} onClose={() => setReferring(null)}
+          onDone={(msg) => { setReferring(null); setToast(msg); setTimeout(() => setToast(""), 5000); }} />
+      )}
+      {toast && <div className="fixed bottom-6 right-6 z-50 max-w-sm rounded-2xl bg-ink px-5 py-4 text-sm text-white shadow-2xl">{toast}</div>}
     </>
   );
 }

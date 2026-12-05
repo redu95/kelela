@@ -15,6 +15,8 @@ export async function GET() {
     professionalsPending: db.professionals.filter((p) => p.status === "pending").length,
     upcomingEvents: db.posts.filter((p) => p.kind === "event" && (p.date ?? "") >= today).length,
     orgAccounts: [...db.orgs.values()].filter((o) => o.role !== "admin").length,
+    referralsOpen: db.referrals.filter((r) => ["awaiting_consent", "sent", "accepted", "arrived"].includes(r.status)).length,
+    breakGlass: db.referrals.filter((r) => r.consent.route === "break_glass").length,
   };
   return NextResponse.json(stats);
 }

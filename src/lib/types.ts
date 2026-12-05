@@ -50,10 +50,14 @@ export interface Report {
   wantsCallback: boolean;
   callbackPhone?: string; // only if wantsCallback
   status: ReportStatus;
+  ownerProfileId?: string; // SERVER ONLY – lets her see & control her case. Never sent to partners.
+  leadOrgId?: string; // one lead organisation per case, so she tells her story once
+  leadOrgName?: string; // filled in for partner views
 }
 
 export interface Alert {
   id: string;
+  referenceCode: string;
   createdAt: string;
   trigger: AlertTrigger;
   regionId: string;
@@ -62,6 +66,9 @@ export interface Alert {
   recipients: Recipient[];
   assignedServiceId?: string;
   status: AlertStatus;
+  ownerProfileId?: string; // SERVER ONLY. Never sent to partners.
+  leadOrgId?: string; // first organisation to acknowledge becomes lead
+  leadOrgName?: string; // filled in for partner views
 }
 
 export interface Service {
@@ -144,6 +151,96 @@ export interface AdminStats {
   professionalsPending: number;
   upcomingEvents: number;
   orgAccounts: number;
+  referralsOpen: number;
+  breakGlass: number;
+}
+
+// ---- Referrals between partners (consent-based) ----
+export type ServiceType = Exclude<Recipient, "trusted_contact">;
+export type ReferralNeed = "safe_accommodation" | "medical" | "legal" | "counselling" | "protection";
+export type ReferralUrgency = "now" | "today" | "this_week";
+export type ShareField = "reference" | "area" | "abuse_type" | "details" | "callback_phone" | "location";
+/** prior_choice = she already chose this type of organisation; in_app = she approves in Kelela;
+ *  verbal = officer recorded her spoken consent; break_glass = imminent danger, she couldn't answer. */
+export type ConsentRoute = "prior_choice" | "in_app" | "verbal" | "break_glass";
+export type ReferralStatus =
+  | "awaiting_consent" | "consent_declined" | "sent" | "accepted" | "declined" | "arrived" | "closed" | "withdrawn";
+
+export interface ReferralMessage {
+  id: string;
+  at: string;
+  fromOrgName: string;
+  text: string;
+  template: boolean;
+}
+
+export interface Referral {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  caseKind: "alert" | "report";
+  caseId: string;
+  referenceCode: string;
+  fromOrgId: string;
+  fromOrgName: string;
+  toServiceId: string;
+  toServiceName: string;
+  toRole: ServiceType;
+  need: ReferralNeed;
+  urgency: ReferralUrgency;
+  shareFields: ShareField[];
+  consent: { route: ConsentRoute; at?: string; recordedBy?: string; justification?: string };
+  status: ReferralStatus;
+  declineReason?: string;
+  messages: ReferralMessage[];
+  history: { at: string; status: ReferralStatus; by: string }[];
+  ownerProfileId?: string; // SERVER ONLY
+}
+
+/** Only the fields she agreed to share – what the receiving partner sees. */
+export interface SharedCaseView {
+  caseType?: string;
+  referenceCode?: string;
+  area?: string;
+  abuseType?: string;
+  details?: string;
+  callbackPhone?: string;
+  location?: GeoPoint & { precision: "exact" | "region" };
+}
+
+export type PartnerReferral = Omit<Referral, "ownerProfileId"> & {
+  direction: "incoming" | "outgoing";
+  shared: SharedCaseView | null;
+};
+
+export interface SurvivorReferral {
+  id: string;
+  fromOrgName: string;
+  toServiceName: string;
+  toRole: ServiceType;
+  need: ReferralNeed;
+  urgency: ReferralUrgency;
+  status: ReferralStatus;
+  consentRoute: ConsentRoute;
+  justification?: string;
+  shareFields: ShareField[];
+}
+
+export interface MyCase {
+  kind: "alert" | "report";
+  id: string;
+  referenceCode: string;
+  createdAt: string;
+  chosenRecipients: Recipient[];
+  leadOrgName?: string;
+  referrals: SurvivorReferral[];
+}
+
+export interface AuditEntry {
+  at: string;
+  actor: string; // organisation name, "Survivor" or "System"
+  action: string;
+  ref?: string; // case reference code – never personal data
 }
 
 export type UnlockResult = { result: "ok"; profileId: string } | { result: "decoy" } | { result: "invalid" };

@@ -1,7 +1,7 @@
 // Frontend fetch helpers. Components call these – never fetch() directly –
 // so the team can mock or change endpoints in one place.
 import type {
-  AbuseType, AdminStats, Alert, ChatReply, GeoPoint, Lang, OrgRole, Post, Professional, ProfessionalStatus,
+  AbuseType, AdminStats, Alert, AuditEntry, MyCase, PartnerReferral, ReferralNeed, ReferralUrgency, ShareField, ChatReply, GeoPoint, Lang, OrgRole, Post, Professional, ProfessionalStatus,
   PublicOrgAccount, Recipient, Report, Service, UnlockResult,
 } from "./types";
 
@@ -57,9 +57,28 @@ export const api = {
   setAlertStatus: (id: string, status: Alert["status"]) =>
     req<Alert>(`/api/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
 
+  // Referrals between partners (consent-based)
+  referrals: () => req<{ incoming: PartnerReferral[]; outgoing: PartnerReferral[] }>("/api/referrals"),
+  createReferral: (body: {
+    caseKind: "alert" | "report"; caseId: string; toServiceId: string; need: ReferralNeed; urgency: ReferralUrgency;
+    shareFields: ShareField[]; consentRoute?: "in_app" | "verbal" | "break_glass"; verbalConfirmed?: boolean; justification?: string;
+  }) => req<PartnerReferral>("/api/referrals", { method: "POST", body: JSON.stringify(body) }),
+  referralAction: (id: string, action: "accept" | "decline" | "arrived" | "close", reason?: string) =>
+    req<PartnerReferral>(`/api/referrals/${id}`, { method: "PATCH", body: JSON.stringify({ action, reason }) }),
+  referralMessage: (id: string, body: { template?: string; text?: string }) =>
+    req<PartnerReferral>(`/api/referrals/${id}/messages`, { method: "POST", body: JSON.stringify(body) }),
+
+  // Survivor: her cases & consent
+  myCases: (profileId: string) => req<MyCase[]>(`/api/me/case?profileId=${encodeURIComponent(profileId)}`),
+  answerConsent: (profileId: string, referralId: string, decision: "yes" | "no") =>
+    req<MyCase[]>("/api/me/consent", { method: "POST", body: JSON.stringify({ profileId, referralId, decision }) }),
+  withdrawConsent: (profileId: string, referralId: string) =>
+    req<MyCase[]>("/api/me/withdraw", { method: "POST", body: JSON.stringify({ profileId, referralId }) }),
+
   // Admin dashboard
   admin: {
     stats: () => req<AdminStats>("/api/admin/stats"),
+    audit: () => req<AuditEntry[]>("/api/admin/audit"),
     professionals: () => req<Professional[]>("/api/admin/professionals"),
     addProfessional: (body: Pick<Professional, "name" | "role" | "languages" | "verifiedBy" | "licenceNo" | "availability">) =>
       req<Professional>("/api/admin/professionals", { method: "POST", body: JSON.stringify(body) }),

@@ -8,11 +8,13 @@ import SosPanel from "./SosPanel";
 import ChatPanel from "./ChatPanel";
 import ProfessionalsPanel from "./ProfessionalsPanel";
 import FeedPanel from "./FeedPanel";
+import MyCasePanel from "./MyCasePanel";
+import { api } from "@/lib/api";
 import { t } from "@/lib/i18n";
-import type { Lang } from "@/lib/types";
+import type { Lang, MyCase } from "@/lib/types";
 import type { IconName } from "@/components/shared/Icon";
 
-type Tab = "home" | "report" | "sos" | "chat" | "help" | "feed";
+type Tab = "home" | "report" | "sos" | "chat" | "help" | "feed" | "case";
 const TABS: Tab[] = ["home", "report", "sos", "chat", "help", "feed"];
 const AUTO_LOCK_MS = 3 * 60_000;
 
@@ -20,6 +22,17 @@ export default function SurvivorApp({
   lang, setLang, profileId, onLock,
 }: { lang: Lang; setLang: (l: Lang) => void; profileId: string; onLock: () => void }) {
   const [tab, setTab] = useState<Tab>("home");
+  const [cases, setCases] = useState<MyCase[]>([]);
+
+  // Her case status & consent requests – fetched only while unlocked, never pushed.
+  useEffect(() => {
+    let alive = true;
+    const load = () => api.myCases(profileId).then((c) => { if (alive) setCases(c); }).catch(() => {});
+    load();
+    const id = setInterval(load, 5000);
+    return () => { alive = false; clearInterval(id); };
+  }, [profileId]);
+  const pending = cases.reduce((n, c) => n + c.referrals.filter((r) => r.status === "awaiting_consent").length, 0);
 
   // Auto-lock back to the calendar after inactivity.
   useEffect(() => {
@@ -47,6 +60,16 @@ export default function SurvivorApp({
               <p className="text-2xl font-bold">{t(lang, "home.greeting")}</p>
               <p className="mt-2 text-sm opacity-90">{t(lang, "home.body")}</p>
             </div>
+            <button onClick={() => setTab("case")}
+              className={`flex items-center justify-between rounded-3xl p-5 text-left shadow-sm ${pending ? "border-2 border-accent bg-white" : "bg-white"}`}>
+              <span>
+                <span className="flex items-center gap-2 font-bold"><Icon name="shieldUser" /> {t(lang, "case.title")}</span>
+                <span className={`mt-1 block text-sm ${pending ? "font-semibold text-accent-strong" : "text-muted"}`}>
+                  {pending ? t(lang, "case.pending", { n: pending }) : t(lang, "case.open")}
+                </span>
+              </span>
+              {pending > 0 && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-strong text-sm font-bold text-white">{pending}</span>}
+            </button>
             <button onClick={() => setTab("sos")} className="rounded-3xl bg-accent-strong p-6 text-left text-white shadow">
               <p className="flex items-center gap-2 text-xl font-bold"><Icon name="sos" size={26} /> {t(lang, "sos.title")}</p>
             </button>
@@ -62,6 +85,7 @@ export default function SurvivorApp({
         {tab === "chat" && <ChatPanel lang={lang} profileId={profileId} />}
         {tab === "help" && <ProfessionalsPanel lang={lang} />}
         {tab === "feed" && <FeedPanel lang={lang} />}
+        {tab === "case" && <MyCasePanel lang={lang} profileId={profileId} cases={cases} setCases={setCases} />}
       </main>
 
       <QuickExit lang={lang} />

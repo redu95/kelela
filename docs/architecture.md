@@ -55,3 +55,20 @@ Postgres hosted in Ethiopia (Proclamation 1321/2024), encryption at rest, verifi
 - Responders: the role comes from the session (not the URL), so a police account can never request One-Stop Centre data.
 - Admin: manages experts (pending → verified → suspended), events & posts, partner accounts (create / deactivate – deactivation ends sessions). Admin sees **counts only**, never case details.
 - Experts are visible to survivors only when `verified`; licence numbers never leave the admin area.
+
+## Referrals between partners (consent-based)
+**Rule: partners never forward a case – only she decides who knows.**
+
+1. A partner who can see a case (she chose their type, or they received a live referral) presses **Refer**: need, target organisation (nearest verified first), urgency, and the minimum fields to share (reference code always; the rest opt-in).
+2. Consent:
+   - she already chose that type of organisation → **sent** immediately;
+   - otherwise **ask her in the app** (silent request behind the PIN, no notification) → *awaiting consent* → she taps Yes/No;
+   - or **verbal consent** recorded by the referring organisation (name + time);
+   - or **emergency (break-glass)**: urgency *now* + written reason (20+ chars); flagged on the admin overview and shown to her with the reason.
+3. The receiver sees **only the ticked fields**, and only while the referral is live → **Accept / Decline (reason) → She arrived → Closed**. A decline lets the sender pick another organisation; she never starts again.
+4. A coordination thread exists **per referral**, visible only to the two organisations: quick-reply templates + short notes. Phone numbers and addresses are blocked – those go by phone.
+5. **Lead organisation**: the first organisation to act on a case; shown to everyone involved and to her.
+6. She sees "My case": who she chose, the lead, every referral and its status, and can **stop sharing** at any time – the receiver loses access immediately.
+7. Every step is in the **audit log** (organisation + action + reference code, never content).
+
+"Anonymous" means partners never learn who she is; Kelela keeps an internal link (never sent to partners) so she can approve referrals and withdraw consent.

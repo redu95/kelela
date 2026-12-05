@@ -2,7 +2,7 @@
 // hot-reload doesn't wipe it. SERVER ONLY – never import from a client component.
 // Swap for SQLite/Postgres later without changing the API routes' contracts.
 import { createHash, randomBytes, randomUUID } from "crypto";
-import type { Alert, OrgAccount, Post, Professional, Profile, Report } from "./types";
+import type { Alert, AuditEntry, OrgAccount, Post, Professional, Profile, Referral, Report } from "./types";
 import postsSeed from "@/data/posts.json";
 import professionalsSeed from "@/data/professionals.json";
 import { DEMO_ACCOUNTS } from "@/data/demo-accounts";
@@ -30,6 +30,8 @@ interface Db {
   orgs: Map<string, OrgAccount>; // partner-portal accounts (police, OSC, legal aid, shelter, admin)
   sessions: Map<string, Session>; // token -> session
   loginFailures: Map<string, { count: number; lockedUntil: number }>;
+  referrals: Referral[];
+  audit: AuditEntry[];
 }
 
 function seed(): Db {
@@ -61,11 +63,13 @@ function seed(): Db {
     ),
     sessions: new Map(),
     loginFailures: new Map(),
+    referrals: [],
+    audit: [],
   };
 }
 
-const g = globalThis as unknown as { __kelelaDbV2?: Db };
-export const db: Db = g.__kelelaDbV2 ?? (g.__kelelaDbV2 = seed());
+const g = globalThis as unknown as { __kelelaDbV3?: Db };
+export const db: Db = g.__kelelaDbV3 ?? (g.__kelelaDbV3 = seed());
 
 export function newId(): string {
   return randomUUID();
@@ -86,4 +90,11 @@ export function withoutExpiredLocation(a: Alert): Alert {
     return rest;
   }
   return a;
+}
+
+/** Append-only audit trail. Names organisations and actions – never survivor details. */
+export function audit(actor: string, action: string, ref?: string) {
+  db.audit.unshift({ at: new Date().toISOString(), actor, action, ref });
+  if (db.audit.length > 500) db.audit.length = 500;
+  console.info(JSON.stringify({ event: "audit", actor, action, ref }));
 }

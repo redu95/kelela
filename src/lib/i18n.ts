@@ -61,6 +61,27 @@ const en: Dict = {
   "abuse.economic": "Economic", "abuse.online": "Online", "abuse.other": "Other",
   "rec.police": "Police", "rec.one_stop_centre": "One-Stop Centre", "rec.legal_aid": "Free legal aid",
   "rec.shelter": "Shelter", "rec.trusted_contact": "Trusted contact",
+  "case.title": "My case",
+  "case.open": "See who is helping you",
+  "case.pending": "{n} request(s) need your answer",
+  "case.empty": "You have no reports or alerts yet.",
+  "case.ref": "Reference",
+  "case.chosen": "You chose to share with",
+  "case.lead": "Lead organisation",
+  "case.requestTitle": "Your permission is needed",
+  "case.request": "{from} suggests sharing your case with {to} for: {need}.",
+  "case.shares": "They would see",
+  "case.yes": "Yes, share",
+  "case.no": "No",
+  "case.withdraw": "Stop sharing",
+  "case.emergency": "Shared without your answer because of danger. Reason given:",
+  "case.helpers": "Organisations helping",
+  "rs.awaiting_consent": "Waiting for you", "rs.consent_declined": "You said no", "rs.sent": "Sent", "rs.accepted": "Accepted",
+  "rs.declined": "They couldn't help – another will be found", "rs.arrived": "You arrived", "rs.closed": "Closed", "rs.withdrawn": "You stopped sharing",
+  "need.safe_accommodation": "safe accommodation", "need.medical": "medical care", "need.legal": "legal support",
+  "need.counselling": "counselling", "need.protection": "police protection",
+  "field.reference": "reference code", "field.area": "your area", "field.abuse_type": "type of violence",
+  "field.details": "what you wrote", "field.callback_phone": "your callback number", "field.location": "your location",
 };
 
 const am: Dict = {
@@ -120,6 +141,27 @@ const am: Dict = {
   "abuse.economic": "ኢኮኖሚያዊ", "abuse.online": "በኦንላይን", "abuse.other": "ሌላ",
   "rec.police": "ፖሊስ", "rec.one_stop_centre": "የአንድ ማዕከል አገልግሎት", "rec.legal_aid": "ነፃ የሕግ ድጋፍ",
   "rec.shelter": "መጠለያ", "rec.trusted_contact": "የምታምኚው ሰው",
+  "case.title": "የእኔ ጉዳይ",
+  "case.open": "ማን እየረዳሽ እንደሆነ እዪ",
+  "case.pending": "{n} ጥያቄ(ዎች) መልስሽን ይጠብቃሉ",
+  "case.empty": "እስካሁን ሪፖርት ወይም ማስጠንቀቂያ የለሽም።",
+  "case.ref": "መከታተያ ኮድ",
+  "case.chosen": "እንዲያውቁ የመረጥሻቸው",
+  "case.lead": "ዋና ተጠሪ ድርጅት",
+  "case.requestTitle": "ፈቃድሽ ያስፈልጋል",
+  "case.request": "{from} ጉዳይሽን ለ{to} ለማጋራት ይጠይቃል፤ ለ፦ {need}።",
+  "case.shares": "የሚያዩት",
+  "case.yes": "አዎ፣ አጋራ",
+  "case.no": "አይ",
+  "case.withdraw": "ማጋራቱን አቁም",
+  "case.emergency": "በአደጋ ምክንያት ያለ መልስሽ ተጋርቷል። የተሰጠው ምክንያት፦",
+  "case.helpers": "እየረዱሽ ያሉ ድርጅቶች",
+  "rs.awaiting_consent": "መልስሽን እየጠበቀ", "rs.consent_declined": "አይ ብለሻል", "rs.sent": "ተልኳል", "rs.accepted": "ተቀብለዋል",
+  "rs.declined": "መርዳት አልቻሉም – ሌላ ይፈለጋል", "rs.arrived": "ደርሰሻል", "rs.closed": "ተዘግቷል", "rs.withdrawn": "ማጋራቱን አቁመሻል",
+  "need.safe_accommodation": "ደህንነቱ የተጠበቀ መጠለያ", "need.medical": "ሕክምና", "need.legal": "የሕግ ድጋፍ",
+  "need.counselling": "የምክር አገልግሎት", "need.protection": "የፖሊስ ጥበቃ",
+  "field.reference": "መከታተያ ኮድ", "field.area": "አካባቢሽ", "field.abuse_type": "የጥቃቱ አይነት",
+  "field.details": "የጻፍሽው", "field.callback_phone": "የመመለሻ ስልክሽ", "field.location": "ያለሽበት ቦታ",
 };
 
 const om: Dict = {
@@ -142,13 +184,16 @@ const om: Dict = {
   "sos.send": "AKEEKKACHIISA ERGI",
   "chat.send": "Ergi",
   "rec.police": "Poolisii",
+  "case.title": "Dhimma koo",
+  "case.yes": "Eeyyee, qoodi",
+  "case.no": "Lakki",
 };
 
 const dicts: Record<Lang, Dict> = { en, am, om };
 
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>): string {
   let s = dicts[lang][key] ?? en[key] ?? key;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
   return s;
 }
 

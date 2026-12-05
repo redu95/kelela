@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/store";
+import { audit, db } from "@/lib/store";
 import { requireRole, RESPONDER_ROLES } from "@/lib/auth";
 import type { AlertStatus, Recipient } from "@/lib/types";
 
@@ -15,7 +15,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
   alert.status = status;
-  console.info(JSON.stringify({ event: "alert_status", alert_id: id, status, by: acc.id }));
+  if (!alert.leadOrgId && status !== "new") alert.leadOrgId = acc.id; // first to act leads the case
+  audit(acc.orgName, `alert → ${status}`, alert.referenceCode);
   if (status === "closed") delete alert.location; // data minimisation once handled
-  return NextResponse.json(alert);
+  const { ownerProfileId: _hidden, ...safe } = alert;
+  return NextResponse.json({ ...safe, leadOrgName: alert.leadOrgId ? db.orgs.get(alert.leadOrgId)?.orgName : undefined });
 }
