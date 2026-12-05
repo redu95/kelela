@@ -1,0 +1,12 @@
+[
+  { "id": "svc-01", "name": "Sample Zone Police Station – Bole (SYNTHETIC)", "type": "police", "regionId": "bole", "location": { "lat": 8.9990, "lng": 38.7900 }, "phone": "0900000001", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-02", "name": "Sample Zone Police Station – Arada (SYNTHETIC)", "type": "police", "regionId": "arada", "location": { "lat": 9.0350, "lng": 38.7500 }, "phone": "0900000002", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-03", "name": "Sample Zone Police Station – Kolfe (SYNTHETIC)", "type": "police", "regionId": "kolfe", "location": { "lat": 9.0170, "lng": 38.6950 }, "phone": "0900000003", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-04", "name": "Test One-Stop Centre – Kirkos (SYNTHETIC)", "type": "one_stop_centre", "regionId": "kirkos", "location": { "lat": 9.0060, "lng": 38.7550 }, "phone": "0900000004", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-05", "name": "Test One-Stop Centre – Yeka (SYNTHETIC)", "type": "one_stop_centre", "regionId": "yeka", "location": { "lat": 9.0400, "lng": 38.8000 }, "phone": "0900000005", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-06", "name": "Sample Free Legal Aid Clinic – Lideta (SYNTHETIC)", "type": "legal_aid", "regionId": "lideta", "location": { "lat": 9.0120, "lng": 38.7330 }, "phone": "0900000006", "hours": "Mon–Fri 8:30–17:00", "verified": true, "synthetic": true },
+  { "id": "svc-07", "name": "Sample Free Legal Aid Clinic – Bole (SYNTHETIC)", "type": "legal_aid", "regionId": "bole", "location": { "lat": 8.9940, "lng": 38.7820 }, "phone": "0900000007", "hours": "Mon–Sat 9:00–16:00", "verified": true, "synthetic": true },
+  { "id": "svc-08", "name": "Test Safe House (address shared only by phone) (SYNTHETIC)", "type": "shelter", "regionId": "gulele", "location": { "lat": 9.0600, "lng": 38.7450 }, "phone": "0900000008", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-09", "name": "Test One-Stop Centre – Nifas Silk (SYNTHETIC)", "type": "one_stop_centre", "regionId": "nifas-silk", "location": { "lat": 8.9570, "lng": 38.7420 }, "phone": "0900000009", "hours": "24/7", "verified": true, "synthetic": true },
+  { "id": "svc-10", "name": "Sample Zone Police Station – Akaky (SYNTHETIC)", "type": "police", "regionId": "akaky", "location": { "lat": 8.8920, "lng": 38.7820 }, "phone": "0900000010", "hours": "24/7", "verified": true, "synthetic": true }
+]

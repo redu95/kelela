@@ -1,0 +1,12 @@
+[
+  { "id": "bole", "name": { "en": "Bole", "am": "ቦሌ", "om": "Boolee" }, "center": { "lat": 8.9963, "lng": 38.7870 } },
+  { "id": "kirkos", "name": { "en": "Kirkos", "am": "ቂርቆስ", "om": "Qirqos" }, "center": { "lat": 9.0050, "lng": 38.7520 } },
+  { "id": "arada", "name": { "en": "Arada", "am": "አራዳ", "om": "Aradaa" }, "center": { "lat": 9.0360, "lng": 38.7520 } },
+  { "id": "yeka", "name": { "en": "Yeka", "am": "የካ", "om": "Yekaa" }, "center": { "lat": 9.0410, "lng": 38.8020 } },
+  { "id": "lideta", "name": { "en": "Lideta", "am": "ልደታ", "om": "Lidetaa" }, "center": { "lat": 9.0100, "lng": 38.7350 } },
+  { "id": "kolfe", "name": { "en": "Kolfe Keranio", "am": "ኮልፌ ቀራኒዮ", "om": "Kolfee Keraaniyoo" }, "center": { "lat": 9.0150, "lng": 38.6900 } },
+  { "id": "gulele", "name": { "en": "Gulele", "am": "ጉለሌ", "om": "Gullallee" }, "center": { "lat": 9.0650, "lng": 38.7400 } },
+  { "id": "nifas-silk", "name": { "en": "Nifas Silk-Lafto", "am": "ንፋስ ስልክ ላፍቶ", "om": "Nifaas Silkii Laaftoo" }, "center": { "lat": 8.9550, "lng": 38.7400 } },
+  { "id": "akaky", "name": { "en": "Akaky Kaliti", "am": "አቃቂ ቃሊቲ", "om": "Aqaaqii Qaallittii" }, "center": { "lat": 8.8900, "lng": 38.7800 } },
+  { "id": "lemi-kura", "name": { "en": "Lemi Kura", "am": "ለሚ ኩራ", "om": "Lamii Kuraa" }, "center": { "lat": 9.0200, "lng": 38.8600 } }
+]

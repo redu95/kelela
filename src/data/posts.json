@@ -1,0 +1,5 @@
+[
+  { "id": "post-01", "createdAt": "2026-11-25T08:00:00.000Z", "kind": "event", "title": "16 Days of Activism – community talk (SYNTHETIC)", "body": "Join a safe, women-only talk on rights and support services.", "date": "2026-12-08", "place": "Sample Youth Centre" },
+  { "id": "post-02", "createdAt": "2026-11-28T08:00:00.000Z", "kind": "post", "title": "Know your rights: economic violence", "body": "Controlling money or stopping someone from working is a form of violence. You can get free legal advice." },
+  { "id": "post-03", "createdAt": "2026-12-01T08:00:00.000Z", "kind": "post", "title": "Protect your phone", "body": "Use a screen lock, check which apps can see your location, and log out of shared devices." }
+]

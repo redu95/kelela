@@ -1,0 +1,83 @@
+"use client";
+import Icon from "@/components/shared/Icon";
+import { useEffect, useState } from "react";
+import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
+import QuickExit from "@/components/shared/QuickExit";
+import ReportFlow from "./ReportFlow";
+import SosPanel from "./SosPanel";
+import ChatPanel from "./ChatPanel";
+import ProfessionalsPanel from "./ProfessionalsPanel";
+import FeedPanel from "./FeedPanel";
+import { t } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
+import type { IconName } from "@/components/shared/Icon";
+
+type Tab = "home" | "report" | "sos" | "chat" | "help" | "feed";
+const TABS: Tab[] = ["home", "report", "sos", "chat", "help", "feed"];
+const AUTO_LOCK_MS = 3 * 60_000;
+
+export default function SurvivorApp({
+  lang, setLang, profileId, onLock,
+}: { lang: Lang; setLang: (l: Lang) => void; profileId: string; onLock: () => void }) {
+  const [tab, setTab] = useState<Tab>("home");
+
+  // Auto-lock back to the calendar after inactivity.
+  useEffect(() => {
+    let timer = setTimeout(onLock, AUTO_LOCK_MS);
+    const reset = () => { clearTimeout(timer); timer = setTimeout(onLock, AUTO_LOCK_MS); };
+    const events = ["pointerdown", "keydown", "scroll"] as const;
+    events.forEach((e) => window.addEventListener(e, reset));
+    return () => { clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [onLock]);
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-md flex-col">
+      <header className="flex items-center justify-between p-4">
+        <button onClick={onLock} className="flex items-center gap-2" aria-label="Lock">
+          <Icon name="shield" size={26} className="text-primary" />
+          <span className="text-lg font-bold">ከለላ Kelela</span>
+        </button>
+        <LanguageSwitcher lang={lang} setLang={setLang} />
+      </header>
+
+      <main className="flex-1 px-4 pb-28">
+        {tab === "home" && (
+          <section className="flex flex-col gap-4">
+            <div className="rounded-3xl bg-ink p-6 text-white">
+              <p className="text-2xl font-bold">{t(lang, "home.greeting")}</p>
+              <p className="mt-2 text-sm opacity-90">{t(lang, "home.body")}</p>
+            </div>
+            <button onClick={() => setTab("sos")} className="rounded-3xl bg-accent-strong p-6 text-left text-white shadow">
+              <p className="flex items-center gap-2 text-xl font-bold"><Icon name="sos" size={26} /> {t(lang, "sos.title")}</p>
+            </button>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => setTab("report")} className="flex items-center gap-2 rounded-2xl bg-white p-4 text-left shadow-sm"><Icon name="report" /> {t(lang, "report.title")}</button>
+              <button onClick={() => setTab("chat")} className="flex items-center gap-2 rounded-2xl bg-white p-4 text-left shadow-sm"><Icon name="chat" /> {t(lang, "chat.title")}</button>
+            </div>
+            <p className="flex gap-2 rounded-2xl bg-secondary p-4 text-sm"><Icon name="key" className="shrink-0" /> {t(lang, "home.codeWordTip")}</p>
+          </section>
+        )}
+        {tab === "report" && <ReportFlow lang={lang} profileId={profileId} />}
+        {tab === "sos" && <SosPanel lang={lang} profileId={profileId} />}
+        {tab === "chat" && <ChatPanel lang={lang} profileId={profileId} />}
+        {tab === "help" && <ProfessionalsPanel lang={lang} />}
+        {tab === "feed" && <FeedPanel lang={lang} />}
+      </main>
+
+      <QuickExit lang={lang} />
+
+      <nav className="fixed bottom-0 left-1/2 grid w-full max-w-md -translate-x-1/2 grid-cols-6 border-t border-line bg-white">
+        {TABS.map((x) => (
+          <button
+            key={x}
+            onClick={() => setTab(x)}
+            className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${tab === x ? "text-primary font-bold" : "text-muted"}`}
+          >
+            <Icon name={x as IconName} size={22} />
+            {t(lang, `nav.${x}`)}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}

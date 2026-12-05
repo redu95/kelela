@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+/* Kelela palette (realtimecolors.com/?colors=540338-fdf7fd-6d0843-ffe0f4-fd8bce&fonts=Outfit-Outfit) */
+@theme {
+  --color-ink: #540338;            /* Text */
+  --color-bg: #fdf7fd;             /* Background */
+  --color-primary: #6d0843;        /* Primary */
+  --color-secondary: #ffe0f4;      /* Secondary */
+  --color-accent: #fd8bce;         /* Accent */
+  /* Helpers derived from the palette */
+  --color-accent-strong: #c2186f;  /* accent dark enough for white text (SOS, period days) */
+  --color-line: #f5c6e4;           /* borders */
+  --color-muted: #9c4a7c;          /* hints, inactive tabs */
+
+  /* Outfit for Latin; Ethiopic falls back to system fonts (Outfit has no Ge'ez glyphs) */
+  --font-sans: var(--font-outfit), "Noto Sans Ethiopic", "Kefa", "Nyala", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html { font-size: 100%; } /* 16px */
+  html, body { height: 100%; }
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-weight: 400; }
+  h1, h2, h3, h4, h5 { font-family: var(--font-sans); font-weight: 700; }
+  /* Team type scale. On mobile screens components override with smaller utility classes (e.g. text-xl). */
+  h1 { font-size: 4.210rem; }  /* 67.36px */
+  h2 { font-size: 3.158rem; }  /* 50.56px */
+  h3 { font-size: 2.369rem; }  /* 37.92px */
+  h4 { font-size: 1.777rem; }  /* 28.48px */
+  h5 { font-size: 1.333rem; }  /* 21.28px */
+  small { font-size: 0.750rem; } /* 12px */
+}

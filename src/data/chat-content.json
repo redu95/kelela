@@ -1,0 +1,59 @@
+[
+  {
+    "id": "what-is-gbv",
+    "keywords": ["what is gbv", "gender based violence", "violence", "abuse", "ጥቃት", "ጾታዊ", "jeequmsa", "miidhaa"],
+    "answer": {
+      "en": "Gender-based violence is any harm done to someone because of their gender – physical, sexual, emotional, economic, or online. It is never your fault.",
+      "am": "ጾታን መሰረት ያደረገ ጥቃት ማለት በጾታ ምክንያት የሚደርስ ማንኛውም ጉዳት ነው – አካላዊ፣ ወሲባዊ፣ ስሜታዊ፣ ኢኮኖሚያዊ ወይም በኦንላይን። በፍጹም ያንቺ ጥፋት አይደለም።",
+      "om": "Jeequmsi saala irratti hundaa'e miidhaa sababa saalaatiin namarra gahu kamiyyuu dha. Kun yoomiyyuu dogoggora kee miti."
+    }
+  },
+  {
+    "id": "emotional-abuse",
+    "keywords": ["insult", "shout", "control", "jealous", "emotional", "ይሰድበኛል", "ይቆጣጠረኛል", "ስሜታዊ"],
+    "answer": {
+      "en": "Constant insults, threats, isolation from friends or family, and controlling where you go are forms of emotional abuse. You deserve respect. Would you like to talk to a counsellor?",
+      "am": "ተደጋጋሚ ስድብ፣ ማስፈራሪያ፣ ከጓደኛና ቤተሰብ ማራቅ እና የምትሄጂበትን መቆጣጠር ስሜታዊ ጥቃት ናቸው። ክብር ይገባሻል። ከአማካሪ ጋር መነጋገር ትፈልጊያለሽ?"
+    }
+  },
+  {
+    "id": "economic-abuse",
+    "keywords": ["money", "salary", "work", "economic", "ገንዘብ", "ደሞዝ", "ስራ", "maallaqa", "hojii"],
+    "answer": {
+      "en": "Taking your money, stopping you from working, or controlling all household finances is economic violence. Free legal aid clinics can explain your rights.",
+      "am": "ገንዘብሽን መውሰድ፣ እንዳትሰሪ መከልከል ወይም የቤቱን ገንዘብ በሙሉ መቆጣጠር ኢኮኖሚያዊ ጥቃት ነው። ነፃ የሕግ ድጋፍ ሰጪዎች መብትሽን ሊያስረዱሽ ይችላሉ።"
+    }
+  },
+  {
+    "id": "legal-rights",
+    "keywords": ["law", "legal", "rights", "court", "lawyer", "ሕግ", "መብት", "ፍርድ ቤት", "ጠበቃ", "seera", "mirga"],
+    "answer": {
+      "en": "Ethiopian law prohibits rape, domestic violence and harmful practices. Free legal aid is available. I can't give legal decisions – a verified lawyer in the Experts tab can help.",
+      "am": "የኢትዮጵያ ሕግ አስገድዶ መድፈርን፣ የቤት ውስጥ ጥቃትንና ጎጂ ልማዳዊ ድርጊቶችን ይከለክላል። ነፃ የሕግ ድጋፍ አለ። የሕግ ውሳኔ መስጠት አልችልም – በ'ባለሙያዎች' ክፍል ያለ የተረጋገጠ ጠበቃ ሊረዳሽ ይችላል።"
+    }
+  },
+  {
+    "id": "one-stop-centre",
+    "keywords": ["one stop", "hospital", "medical", "doctor", "health", "ሆስፒታል", "ሐኪም", "ጤና", "hakiima", "fayya"],
+    "answer": {
+      "en": "One-Stop Centres offer medical care, counselling, police and legal support in one place, free of charge. After sexual violence, going within 72 hours helps with emergency medical care.",
+      "am": "የአንድ ማዕከል አገልግሎቶች ሕክምና፣ ምክር፣ ፖሊስና የሕግ ድጋፍ በአንድ ቦታ በነፃ ይሰጣሉ። ከወሲባዊ ጥቃት በኋላ በ72 ሰዓት ውስጥ መሄድ ለአስቸኳይ ሕክምና ይረዳል።"
+    }
+  },
+  {
+    "id": "online-safety",
+    "keywords": ["online", "photo", "image", "telegram", "facebook", "tiktok", "blackmail", "hacked", "ፎቶ", "ኦንላይን", "ማስፈራሪያ", "suuraa"],
+    "answer": {
+      "en": "If someone threatens to share your photos: don't pay or negotiate, take screenshots with dates as evidence, report the account on the platform, and change your passwords. It is not your fault.",
+      "am": "አንድ ሰው ፎቶሽን አጋራለሁ ብሎ ካስፈራራሽ፦ አትክፈዪ፣ ቀን ያለበት ስክሪንሾት እንደ ማስረጃ ያዢ፣ አካውንቱን ለመድረኩ ሪፖርት አድርጊ፣ የይለፍ ቃልሽን ቀይሪ። ያንቺ ጥፋት አይደለም።"
+    }
+  },
+  {
+    "id": "safety-plan",
+    "keywords": ["safety plan", "leave", "escape", "plan", "ልውጣ", "እቅድ", "መውጣት", "karoora"],
+    "answer": {
+      "en": "A safety plan can include: a trusted person who knows your code word, important documents kept somewhere safe, a little money set aside, and knowing the nearest One-Stop Centre.",
+      "am": "የደህንነት እቅድ የሚከተሉትን ሊያካትት ይችላል፦ ሚስጥራዊ ቃልሽን የሚያውቅ የምታምኚው ሰው፣ አስፈላጊ ሰነዶችን በደህና ቦታ ማስቀመጥ፣ ትንሽ ገንዘብ መቆጠብ እና በአቅራቢያ ያለውን የአንድ ማዕከል አገልግሎት ማወቅ።"
+    }
+  }
+]

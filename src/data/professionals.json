@@ -1,0 +1,5 @@
+[
+  { "id": "pro-01", "name": "Dr. Test Doctor 01 (SYNTHETIC)", "role": "doctor", "languages": ["am", "en"], "verifiedBy": "Sample Medical Association", "availability": "Tue & Thu evenings", "synthetic": true },
+  { "id": "pro-02", "name": "Att. Test Lawyer 02 (SYNTHETIC)", "role": "lawyer", "languages": ["am", "om", "en"], "verifiedBy": "Sample Bar Association", "availability": "Saturdays", "synthetic": true },
+  { "id": "pro-03", "name": "Test Counsellor 03 (SYNTHETIC)", "role": "counsellor", "languages": ["am", "en"], "verifiedBy": "Sample Psychologists Association", "availability": "Weekdays 18:00–20:00", "synthetic": true }
+]
